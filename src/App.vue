@@ -1,14 +1,135 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { icon, img } from './utils/assets'
+
+const route = useRoute()
+
+const links = [
+  { to: '/', nome: 'Início', icone: 'inicio' },
+  { to: '/mapa', nome: 'Mapa', icone: 'mapa' },
+  { to: '/missoes', nome: 'Missões', icone: 'missoes' },
+  { to: '/perfil', nome: 'Perfil', icone: 'perfil' },
+]
+
+const ativo = (to) => route.path === to
 </script>
 
 <template>
-  <nav>
-    <RouterLink to="/">Início</RouterLink> |
-    <RouterLink to="/mapa">Mapa</RouterLink> |
-    <RouterLink to="/missoes">Missões</RouterLink> |
-    <RouterLink to="/perfil">Perfil</RouterLink>
-  </nav>
+  <header class="navbar">
+    <RouterLink to="/" class="marca">
+      <img :src="img('logo.png')" alt="" class="marca-icone" />
+      <span class="marca-nome">Equilibria</span>
+    </RouterLink>
 
-  <RouterView />
+    <nav class="links">
+      <RouterLink v-for="l in links" :key="l.to" :to="l.to">
+        <img :src="icon(`${l.icone}-${ativo(l.to) ? 'escuro' : 'claro'}`)" alt="" class="ico" />
+        {{ l.nome }}
+      </RouterLink>
+    </nav>
+
+    <div class="direita">
+      <span class="energia">
+        <img :src="icon('energia-escuro')" alt="" class="ico" />
+        72%
+      </span>
+      <img :src="icon('sino-claro')" alt="Notificações" class="ico" />
+      <span class="avatar">A</span>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <RouterView />
+  </main>
 </template>
+
+<style scoped>
+.navbar {
+  background: var(--azul);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 56px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.marca-icone {
+  height: 56px;
+  width: auto;
+  display: block;
+}
+
+.marca-nome {
+  color: #fff;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.ico {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.links {
+  display: flex;
+  gap: 8px;
+}
+
+.links a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  padding: 12px 20px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.links a.router-link-exact-active {
+  background: var(--creme);
+  color: var(--azul);
+}
+
+.direita {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.energia {
+  background: var(--laranja);
+  color: var(--azul);
+  font-weight: 800;
+  padding: 10px 16px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.avatar {
+  background: var(--roxo-claro);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.conteudo {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 48px 80px;
+}
+</style>
