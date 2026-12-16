@@ -1,0 +1,21 @@
+#cores{
+    display: flex;
+    flex-direction: row;
+    border-radius: 32px;
+    /* background: var(--fundo-suave, #E6F3ED); */
+    justify-content:center;
+    align-items:center;
+    right: 80px;
+    left: 80px; 
+}
+
+.cor{
+    width: 50px;
+    height: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content:center;
+
+    background: var(--fundo-suave, #E6F3ED);
+    border-radius: 32px;
+}
