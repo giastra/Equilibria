@@ -120,7 +120,7 @@ const sinal = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`)
         <div class="missao-pontos">
           <span class="xp"><img :src="icon('xp-lilas')" alt="" class="ico-pequeno" />{{ sinal(m.xp) }} XP</span>
           <span class="en"><img :src="icon('energia-laranja')" alt="" class="ico-pequeno" />{{ sinal(m.energia)
-          }}</span>
+            }}</span>
         </div>
       </label>
 
