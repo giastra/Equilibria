@@ -5,13 +5,13 @@ import { icon, img } from './utils/assets'
 const route = useRoute()
 
 const links = [
-  { to: '/', nome: 'Início', icone: 'inicio' },
-  { to: '/mapa', nome: 'Mapa', icone: 'mapa' },
-  { to: '/missoes', nome: 'Missões', icone: 'missoes' },
-  { to: '/perfil', nome: 'Perfil', icone: 'perfil' },
+  { nome: 'Início', rota: 'inicio', icone: 'inicio' },
+  { nome: 'Mapa', rota: 'mapa', icone: 'mapa' },
+  { nome: 'Missões', rota: 'missoes', icone: 'missoes' },
+  { nome: 'Perfil', rota: 'perfil', icone: 'perfil' },
 ]
 
-const ativo = (to) => route.path === to
+const ativo = (rota) => route.name === rota
 </script>
 
 <template>
@@ -22,8 +22,8 @@ const ativo = (to) => route.path === to
     </RouterLink>
 
     <nav class="links">
-      <RouterLink v-for="l in links" :key="l.to" :to="l.to">
-        <img :src="icon(`${l.icone}-${ativo(l.to) ? 'escuro' : 'claro'}`)" alt="" class="ico" />
+      <RouterLink v-for="l in links" :key="l.rota" :to="{ name: l.rota }">
+        <img :src="icon(`${l.icone}-${ativo(l.rota) ? 'escuro' : 'claro'}`)" alt="" class="ico" />
         {{ l.nome }}
       </RouterLink>
     </nav>
