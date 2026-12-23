@@ -1,0 +1,187 @@
+/* Página Mapa (MapaView.vue) — tudo dentro de .pagina-mapa */
+
+.pagina-mapa .sub {
+  margin-bottom: 40px;
+}
+
+.pagina-mapa .grelha {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 40px;
+  align-items: start;
+}
+
+/* ---------- Mapa ---------- */
+
+.pagina-mapa .mapa {
+  position: relative;
+  background: var(--verde-claro);
+  border-radius: 32px;
+  height: 700px;
+  overflow: hidden;
+}
+
+.pagina-mapa .caminhos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pagina-mapa .caminhos g {
+  stroke: #fff;
+  stroke-width: 28px;
+  stroke-linecap: round;
+}
+
+.pagina-mapa .estas-aqui {
+  position: absolute;
+  background: var(--roxo-claro);
+  color: var(--azul);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+/* "Estás aqui" fica 36px acima da zona atual */
+.pagina-mapa .estas-aqui--biblioteca { left: 8%; top: calc(13% - 36px); }
+.pagina-mapa .estas-aqui--sala { left: 68%; top: calc(11% - 36px); }
+.pagina-mapa .estas-aqui--bar { left: 38.6%; top: calc(38.6% - 36px); }
+.pagina-mapa .estas-aqui--residencia { left: 14.8%; top: calc(67% - 36px); }
+
+/* Zonas */
+.pagina-mapa .zona {
+  position: absolute;
+  background: #fff;
+  border: 2px solid var(--cor);
+  border-radius: 20px;
+  padding: 16px 22px;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--azul);
+}
+
+.pagina-mapa .zona--biblioteca { left: 8%; top: 13%; --cor: var(--verde); }
+.pagina-mapa .zona--sala { left: 68%; top: 11%; --cor: var(--roxo); }
+.pagina-mapa .zona--bar { left: 38.6%; top: 38.6%; --cor: var(--castanho); }
+.pagina-mapa .zona--residencia { left: 14.8%; top: 67%; --cor: var(--laranja); }
+.pagina-mapa .zona--auditorio { left: 63.6%; top: 64%; --cor: var(--menta); }
+
+.pagina-mapa .zona.ativa {
+  border-width: 4px;
+  padding: 15px 21px;
+}
+
+.pagina-mapa .zona strong {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.pagina-mapa .zona small {
+  color: var(--cinza);
+  font-size: 12px;
+}
+
+.pagina-mapa .zona-icone {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--cor);
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+}
+
+.pagina-mapa .zona-icone img {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+.pagina-mapa .zona.bloqueada {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pagina-mapa .aviso {
+  position: absolute;
+  left: 63.6%;
+  top: 91%;
+  background: var(--azul);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+
+/* ---------- Painel da zona ---------- */
+
+.pagina-mapa .painel {
+  padding: 32px;
+}
+
+.pagina-mapa .etiqueta {
+  color: var(--verde);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.pagina-mapa .painel h2 {
+  font-size: 32px;
+  margin: 8px 0 12px;
+}
+
+.pagina-mapa .descricao {
+  color: var(--cinza);
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+
+.pagina-mapa .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.pagina-mapa .tag {
+  border: 1.5px solid;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pagina-mapa .tag--energia { color: var(--castanho); }
+.pagina-mapa .tag--xp { color: var(--roxo); }
+.pagina-mapa .tag--atributo { color: var(--verde); }
+
+.pagina-mapa .painel h3 {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+/* Diferenças da lista de missões nesta página */
+.pagina-mapa .missao {
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.pagina-mapa .missao-pontos {
+  color: var(--castanho);
+}
+
+.pagina-mapa .botao {
+  margin-top: 8px;
+}
+
+.pagina-mapa .lumi {
+  justify-content: flex-end;
+}

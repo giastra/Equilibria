@@ -1,14 +1,24 @@
+/* =========================================================
+   Equilibria · estilos globais
+   Tokens, base e componentes partilhados por todas as páginas.
+   O CSS de cada página está em assets/css/<página>.css
+   ========================================================= */
+
 :root {
   --azul: #1e2a47;
   --creme: #fff4e8;
   --verde: #2f7d62;
   --verde-claro: #e6f3ec;
+  --verde-agua: #4cc59a;
+  --menta: #9fd8bf;
   --roxo: #7a5cb5;
   --roxo-claro: #b9a6e0;
   --laranja: #f0a87a;
+  --castanho: #b5652f;
   --texto: #1e2a47;
   --cinza: #6b7280;
   --borda: #e5e7eb;
+  --fundo-barra: #e8efe9;
 }
 
 * {
@@ -22,13 +32,224 @@ body {
   font-family: 'Nunito', system-ui, sans-serif;
 }
 
+h1,
+h2 {
+  margin: 0;
+}
+
+h1 {
+  font-size: 40px;
+  font-weight: 800;
+}
+
+/* ---------- Texto ---------- */
+
+.sub {
+  color: var(--cinza);
+  font-size: 18px;
+  margin: 8px 0 0;
+}
+
+.pequeno {
+  color: var(--cinza);
+  font-size: 14px;
+}
+
+.linha-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ---------- Ícones ---------- */
+
+.ico {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.ico-pequeno {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.escondido {
+  display: none;
+}
+
+/* ---------- Cartão ---------- */
+
 .cartao {
   background: #fff;
   border-radius: 24px;
   padding: 28px;
 }
 
-h1,
-h2 {
-  margin: 0;
+.cartao h2 {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.cartao.verde {
+  background: var(--verde-claro);
+}
+
+/* ---------- Barra de progresso (<progress class="barra barra--cor">) ---------- */
+
+.barra {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 6px 0;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--fundo-barra);
+  color: var(--cor-barra, var(--verde));
+}
+
+.barra::-webkit-progress-bar {
+  background: var(--fundo-barra);
+  border-radius: 999px;
+}
+
+.barra::-webkit-progress-value {
+  background: var(--cor-barra, var(--verde));
+  border-radius: 999px;
+}
+
+.barra::-moz-progress-bar {
+  background: var(--cor-barra, var(--verde));
+  border-radius: 999px;
+}
+
+.barra--verde { --cor-barra: var(--verde); }
+.barra--verde-agua { --cor-barra: var(--verde-agua); }
+.barra--roxo { --cor-barra: var(--roxo); }
+.barra--roxo-claro { --cor-barra: var(--roxo-claro); }
+.barra--laranja { --cor-barra: var(--laranja); }
+
+/* ---------- Missão (lista com caixa de verificação) ---------- */
+
+.missao {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 2px solid var(--borda);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+
+.missao.feita {
+  background: var(--verde-claro);
+  border-color: var(--verde-claro);
+}
+
+.caixa {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--azul);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.caixa img {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.missao.feita .caixa {
+  background: var(--verde);
+  border-color: var(--verde);
+}
+
+.missao-texto {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+}
+
+.missao-texto small {
+  color: var(--cinza);
+}
+
+.missao-pontos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--cinza);
+}
+
+.missao-pontos span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.missao-pontos img {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.missao-pontos .xp {
+  color: var(--roxo);
+}
+
+/* ---------- Botão principal ---------- */
+
+.botao {
+  background: var(--verde);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 24px;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- Lumi (mascote + balão) ---------- */
+
+.lumi {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.balao {
+  background: #fff;
+  border: 2px solid var(--roxo-claro);
+  border-radius: 16px;
+  padding: 14px 18px;
+  max-width: 320px;
+}
+
+.balao small {
+  color: var(--roxo);
+}
+
+.balao p {
+  margin: 4px 0 0;
+}
+
+.mascote {
+  height: 96px;
 }

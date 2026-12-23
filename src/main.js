@@ -1,4 +1,7 @@
 import './assets/main.css'
+import './assets/css/navbar.css'
+import './assets/css/inicio.css'
+import './assets/css/mapa.css'
 
 import { createApp } from 'vue'
 import App from './App.vue'

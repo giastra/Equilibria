@@ -1,0 +1,84 @@
+/* Navbar e contentor das páginas (App.vue) */
+
+.navbar {
+  background: var(--azul);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 56px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.marca-icone {
+  height: 56px;
+  width: auto;
+  display: block;
+}
+
+.marca-nome {
+  color: #fff;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.links {
+  display: flex;
+  gap: 8px;
+}
+
+.links a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  padding: 12px 20px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.links a.router-link-exact-active {
+  background: var(--creme);
+  color: var(--azul);
+}
+
+.direita {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.energia {
+  background: var(--laranja);
+  color: var(--azul);
+  font-weight: 800;
+  padding: 10px 16px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.avatar {
+  background: var(--roxo-claro);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.conteudo {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 48px 80px;
+}
