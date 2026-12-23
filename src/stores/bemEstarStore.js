@@ -1,0 +1,61 @@
+import { defineStore } from 'pinia'
+import * as api from '@/api/api'
+import { API_BASE_URL } from '@/api/config'
+
+const hoje = () => new Date().toISOString().slice(0, 10)
+
+export const useBemEstarStore = defineStore('bemEstar', {
+  state: () => ({
+    humores: [],
+    atividades: [],
+    registoHoje: null, // registo emocional de hoje (se já existir)
+    atividadeEscolhida: 'grupo',
+  }),
+
+  getters: {
+    humorHoje: (state) => state.registoHoje?.humor ?? null,
+    humorBaixo() {
+      return this.humorHoje === 'esgotado' || this.humorHoje === 'baixo'
+    },
+  },
+
+  actions: {
+    // GET /humores e /atividades
+    async fetchOpcoes() {
+      try {
+        this.humores = await api.get(API_BASE_URL, 'humores')
+        this.atividades = await api.get(API_BASE_URL, 'atividades')
+      } catch (error) {
+        console.error(error)
+      }
+    },
+
+    // GET /registos?data=AAAA-MM-DD
+    async fetchRegistoHoje() {
+      try {
+        const registos = await api.get(API_BASE_URL, `registos?data=${hoje()}`)
+        this.registoHoje = registos[0] ?? null
+      } catch (error) {
+        console.error(error)
+      }
+    },
+
+    // guarda o humor de hoje: PATCH se já houver registo, senão POST
+    async registarHumor(humor) {
+      try {
+        if (this.registoHoje) {
+          await api.patch(API_BASE_URL, `registos/${this.registoHoje.id}`, { humor })
+          this.registoHoje.humor = humor
+        } else {
+          this.registoHoje = await api.post(API_BASE_URL, 'registos', { data: hoje(), humor })
+        }
+      } catch (error) {
+        console.error(error)
+      }
+    },
+
+    escolherAtividade(id) {
+      this.atividadeEscolhida = id
+    },
+  },
+})

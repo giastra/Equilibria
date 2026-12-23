@@ -11,7 +11,8 @@
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write --experimental-cli src/",
+    "api": "json-server src/data/db.json --port 3000"
   },
   "dependencies": {
     "pinia": "^4.0.3",
@@ -29,6 +30,7 @@
     "eslint-plugin-vue": "~10.11.0",
     "globals": "^17.12.0",
     "jsdom": "^30.0.1",
+    "json-server": "^1.0.0-beta.15",
     "npm-run-all2": "^9.0.3",
     "oxlint": "~1.82.0",
     "prettier": "3.9.6",

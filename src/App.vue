@@ -1,8 +1,26 @@
 <script setup>
+import { onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { icon, img } from './utils/assets'
+import { useJogadorStore } from './stores/jogadorStore'
+import { useMissoesStore } from './stores/missoesStore'
+import { useBemEstarStore } from './stores/bemEstarStore'
+import { useMapaStore } from './stores/mapaStore'
 
 const route = useRoute()
+const jogador = useJogadorStore()
+const missoes = useMissoesStore()
+const bemEstar = useBemEstarStore()
+const mapa = useMapaStore()
+
+// carrega os dados do JSON Server uma vez, ao abrir a app
+onMounted(() => {
+  jogador.fetchUtilizador()
+  missoes.fetchMissoes()
+  bemEstar.fetchOpcoes()
+  bemEstar.fetchRegistoHoje()
+  mapa.fetchZonas()
+})
 
 const links = [
   { nome: 'Início', rota: 'inicio', icone: 'inicio' },
@@ -31,10 +49,10 @@ const ativo = (rota) => route.name === rota
     <div class="direita">
       <span class="energia">
         <img :src="icon('energia-escuro')" alt="" class="ico" />
-        72%
+        {{ jogador.carregado ? jogador.utilizador.energia : '–' }}%
       </span>
       <img :src="icon('sino-claro')" alt="Notificações" class="ico" />
-      <span class="avatar">A</span>
+      <span class="avatar">{{ jogador.carregado ? jogador.utilizador.nome[0] : '' }}</span>
     </div>
   </header>
 
