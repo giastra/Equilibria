@@ -1,11 +1,22 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { icon, img } from '../utils/assets'
 
-const nome = 'Afonso'
-const energia = 72
-const xp = 320
-const xpMax = 500
+import { equilibraStore } from '@/stores/counter';
+
+const user = equilibraStore()
+const nome = computed(() => user.getName)
+const energia = computed(() => user.getEnergy)
+const xp = computed(() => user.getXP)
+const xpMax = computed(() => 500 * (user.getLevel + 1))
+
+onMounted(async () => {
+  console.log('foi?')
+
+  await user.loadUser(0)
+
+  console.log('Utilizador:', user.user)
+})
 
 const semana = [
   { nome: 'Desempenho académico', texto: '14 / 20', pct: 70, cor: 'var(--verde)' },
@@ -57,11 +68,11 @@ const sinal = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`)
     </div>
 
     <div class="nivel">
-      <div class="nivel-caixa"><small>NÍVEL</small><strong>4</strong></div>
+      <div class="nivel-caixa"><small>NÍVEL</small><strong>{{ user.getLevel }}</strong></div>
       <div class="nivel-info">
         <strong>{{ xp }} / {{ xpMax }} XP</strong>
         <div class="barra">
-          <div :style="{ width: (xp / xpMax) * 100 + '%', background: 'var(--roxo-claro)' }"></div>
+          <div :style="{ width: (xp / (xpMax)) * 100 + '%', background: 'var(--roxo-claro)' }"></div>
         </div>
         <small>Construtor de Hábitos · faltam {{ xpMax - xp }} XP para Navegador</small>
       </div>
