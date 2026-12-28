@@ -1,14 +1,19 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { icon, img } from '../utils/assets'
 
-/* Dados do utilizador (nome, energia,xp,nivel) */
+import { equilibraStore } from '@/stores/counter'
 
-const nome = 'Afonso'
-const energia = 72
-const xp = 320
-const xpMax = 500
-const nivel = 4
+const user = equilibraStore()
+const nome = computed(() => user.getName ?? '…')
+const energia = computed(() => user.getEnergy ?? 0)
+const xp = computed(() => user.getXP ?? 0)
+const nivel = computed(() => user.getLevel)
+const xpMax = computed(() => 500 * (nivel.value + 1))
+
+onMounted(async () => {
+  await user.loadUser(0)
+})
 
 /* card de missões  */
 const missoes = ref([
