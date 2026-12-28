@@ -1,7 +1,8 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import { icon, img } from '../utils/assets'
 
+import Sessoes from '../components/Sessoes.vue'
 import { equilibraStore } from '@/stores/counter'
 
 const user = equilibraStore()
@@ -10,10 +11,6 @@ const energia = computed(() => user.getEnergy ?? 0)
 const xp = computed(() => user.getXP ?? 0)
 const nivel = computed(() => user.getLevel)
 const xpMax = computed(() => 500 * (nivel.value + 1))
-
-onMounted(async () => {
-  await user.loadUser(0)
-})
 
 /* card de missões  */
 const missoes = ref([
@@ -50,6 +47,83 @@ const missoes = ref([
     feita: false,
   },
 ])
+
+// Mantém a lista neste navegador para o utilizador 0, carregado acima.
+const chaveMissoes = 'equilibria:missoes:0:v1'
+const aviso = ref('')
+try {
+  const guardadas = JSON.parse(localStorage.getItem(chaveMissoes))
+  if (Array.isArray(guardadas) && guardadas.every(m =>
+    m && typeof m.titulo === 'string' && typeof m.detalhe === 'string' &&
+    Number.isFinite(m.id) && Number.isFinite(m.xp) && Number.isFinite(m.energia)
+  )) missoes.value = guardadas
+} catch {
+  aviso.value = 'Não foi possível ler as missões guardadas neste navegador.'
+}
+
+watch(missoes, (lista) => {
+  try {
+    localStorage.setItem(chaveMissoes, JSON.stringify(lista))
+    aviso.value = ''
+  } catch {
+    aviso.value = 'As alterações só ficam disponíveis enquanto esta página estiver aberta.'
+  }
+}, { deep: true })
+
+for (const m of missoes.value) m.chave ??= crypto.randomUUID()
+
+watch(() => user.user.sessoes, (registos) => {
+  for (const m of missoes.value) {
+    const registo = registos?.find(r => r.missao === m.chave)
+    if (registo && !m.premiada) concluirMissao(m.id, registo.xp, registo.energia)
+  }
+}, { immediate: true })
+
+function concluirMissao(id, pontos, custo) {
+  const m = missoes.value.find(m => m.id === id)
+  if (m) Object.assign(m, { feita: true, premiada: true, xp: pontos, energia: custo })
+}
+
+// Editar uma cópia permite cancelar sem perder as missões originais.
+const rascunho = ref(null)
+const editor = ref(null)
+const botaoEditar = ref(null)
+let proximoId = 1
+const sortear = (opcoes) => opcoes[Math.floor(Math.random() * opcoes.length)]
+
+async function editarMissoes() {
+  rascunho.value = missoes.value.map(m => ({ ...m }))
+  proximoId = Math.max(0, ...missoes.value.map(m => m.id)) + 1
+  if (!rascunho.value.length) return adicionarMissao()
+  await nextTick()
+  editor.value?.querySelector('input')?.focus()
+}
+
+async function adicionarMissao() {
+  rascunho.value.push({ id: proximoId++, chave: crypto.randomUUID(), titulo: '', detalhe: '', feita: false })
+  await nextTick()
+  editor.value?.querySelector('.linha-edicao:last-of-type input')?.focus()
+}
+
+async function fecharEditor() {
+  rascunho.value = null
+  await nextTick()
+  botaoEditar.value?.focus()
+}
+
+function guardarMissoes() {
+  if (rascunho.value.some(m => !m.titulo.trim())) return
+
+  // Só as missões novas recebem valores aleatórios.
+  missoes.value = rascunho.value.map(m => ({
+    ...m,
+    titulo: m.titulo.trim(),
+    detalhe: m.detalhe.trim(),
+    xp: m.xp ?? sortear([5, 10, 15, 20, 25]),
+    energia: m.energia ?? sortear([-20, -15, -10, -5, 5, 10]),
+  }))
+  fecharEditor()
+}
 
 /* Número de missões concluídas (basicamente é criada uma uma constante chamada feitas que filtra
 automaticamente as selecionadas como feitas de todas as missões )*/
@@ -118,6 +192,7 @@ const humor = ref(null)
 // =========================
 
 const mensagem = computed(() => {
+  if (!missoes.value.length) return 'Queres adicionar a primeira missão do dia?'
   if (pendentes.value === 0) {
     return 'Completaste todas as missões de hoje! Agora aproveita para descansar.'
   }
@@ -150,7 +225,7 @@ const mensagem = computed(() => {
 
 // Expressão da personagem
 const lumi = computed(() => {
-  if (pendentes.value === 0)
+  if (missoes.value.length && pendentes.value === 0)
     return 'avatar-lumi-celebrar.svg'
 
   if (humor.value === 'esgotado' || humor.value === 'baixo')
@@ -165,32 +240,8 @@ const lumi = computed(() => {
   return 'avatar-lumi.svg'
 })
 
-/* Atividade  */
+/* Valores de XP e energia */
 
-const atividades = [
-  {
-    id: 'individual',
-    icone: 'livro-verde',
-    titulo: 'Estudo individual',
-    efeito: '-20 Energia · + Desempenho',
-  },
-  {
-    id: 'grupo',
-    icone: 'grupo-lilas',
-    titulo: 'Estudo em grupo',
-    efeito: '−15 Energia · + Rede de suporte',
-  },
-  {
-    id: 'descanso',
-    icone: 'lua-laranja',
-    titulo: 'Descanso',
-    efeito: '+25 Energia · + Bem-estar',
-  },
-]
-
-const atividade = ref('grupo')
-
-// Formatação dos valores
 const sinal = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`)
 </script>
 
@@ -399,6 +450,43 @@ const sinal = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`)
       <section class="cartao missoes">
         <div class="linha-titulo">
           <h2>Missões de hoje</h2>
+          <button v-if="!rascunho" ref="botaoEditar" type="button" class="editar" @click="editarMissoes">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/>
+            </svg>
+            Editar
+          </button>
+        </div>
+        <p v-if="aviso" role="alert" class="aviso">{{ aviso }}</p>
+
+        <form v-if="rascunho" ref="editor" class="editor" @submit.prevent="guardarMissoes" @keydown.esc.prevent="fecharEditor">
+          <p class="pequeno">Ao guardar, cada nova missão recebe XP e uma variação de energia por sorteio.</p>
+          <fieldset v-for="(m, i) in rascunho" :key="m.id" class="linha-edicao">
+            <legend>Missão {{ i + 1 }}</legend>
+            <label>Título
+              <input v-model="m.titulo" required maxlength="100" placeholder="Ex. Rever apontamentos" />
+            </label>
+            <label>Detalhes (opcional)
+              <input v-model="m.detalhe" maxlength="120" placeholder="Ex. Estudo individual · 30 min" />
+            </label>
+            <div class="acoes">
+              <small v-if="m.xp != null">{{ sinal(m.xp) }} XP · {{ sinal(m.energia) }} energia</small>
+              <small v-else>Nova missão</small>
+              <button type="button" class="remover" :aria-label="'Remover missão ' + (i + 1)" @click="rascunho.splice(i, 1)">Remover</button>
+            </div>
+          </fieldset>
+          <p v-if="!rascunho.length" class="pequeno">Se guardares agora, a lista ficará vazia.</p>
+          <button class="adicionar" type="button" @click="adicionarMissao">+ Adicionar missão</button>
+          <div class="acoes">
+            <button type="button" class="cancelar" @click="fecharEditor">Cancelar</button>
+            <button class="botao" type="submit" :disabled="rascunho.some(m => !m.titulo.trim())">Guardar</button>
+          </div>
+        </form>
+
+        <template v-else>
+        <p v-if="!missoes.length" class="pequeno">Ainda não tens missões.</p>
+        <button v-if="!missoes.length" class="adicionar" type="button" @click="editarMissoes">+ Adicionar missão</button>
+        <div v-else class="resumo">
 
           <span class="pequeno" aria-live="polite">
             {{ feitas }} de {{ missoes.length }} feitas
@@ -408,7 +496,7 @@ const sinal = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`)
         <!-- Barra de progresso diário -->
 
         <div
-          class="barra-missoes"
+          v-if="missoes.length" class="barra-missoes"
           role="progressbar"
           aria-label="Progresso das missões diárias"
           :aria-valuenow="progressoMissoes"
@@ -430,7 +518,7 @@ const sinal = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`)
         >
           <input
             type="checkbox"
-            v-model="m.feita"
+            v-model="m.feita" :disabled="m.premiada"
             class="escondido"
           />
 
@@ -445,7 +533,8 @@ const sinal = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`)
 
           <span class="missao-texto">
             <strong>{{ m.titulo }}</strong>
-            <small>{{ m.detalhe }}</small>
+            <small v-if="m.detalhe">{{ m.detalhe }}</small>
+            <small v-if="m.premiada">Recompensa recebida</small>
           </span>
 
           <span class="missao-pontos">
@@ -469,43 +558,10 @@ const sinal = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`)
           </span>
         </label>
 
-        <!-- Botão de começar sessão -->
-
-        <button class="botao">
-          Começar sessão de estudo
-
-          <img
-            :src="icon('seta-claro')"
-            alt=""
-            class="ico"
-          />
-        </button>
+        </template>
       </section>
 
-      <!-- COLUNA DIREITA -->
-
-      <section class="cartao atividades">
-        <h2>Como queres passar a tarde?</h2>
-
-        <button
-          v-for="a in atividades"
-          :key="a.id"
-          :class="['atividade', { ativa: atividade === a.id }]"
-          :aria-pressed="atividade === a.id"
-          @click="atividade = a.id"
-        >
-          <span class="icone-caixa">
-            <img
-              :src="icon(a.icone)"
-              alt=""
-              class="ico"
-            />
-          </span>
-
-          <strong>{{ a.titulo }}</strong>
-          <small>{{ a.efeito }}</small>
-        </button>
-      </section>
+      <Sessoes :missoes="missoes" :humor="humor" :a-editar="!!rascunho" />
     </div>
   </div>
 </template>
@@ -1213,4 +1269,53 @@ button:focus-visible,
   box-shadow: inset 0 0 0 1px #735a9b;
   background: var(--verde-claro);
 }
+
+/* Edição de missões */
+.missao-texto { overflow-wrap: anywhere; }
+.missoes .linha-titulo, .acoes { flex-wrap: wrap; }
+.editar, .adicionar, .cancelar, .remover {
+  font-size: 14px;
+  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: 14px;
+}
+.editar, .adicionar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #236449;
+  background: var(--verde-claro);
+}
+.adicionar { width: 100%; margin: 14px 0; border: 1px dashed var(--verde); }
+.editar:hover, .adicionar:hover { background: #d3ebdf; }
+.resumo { margin-bottom: 6px; }
+.linha-edicao {
+  margin: 16px 0 0;
+  min-width: 0;
+  border: 1px solid #d5e5de;
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+.linha-edicao legend { color: #236449; font-weight: 800; padding: 0 5px; }
+.editor label { display: block; font-size: 14px; font-weight: 700; }
+.editor input {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #aebfb7;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  color: inherit;
+  padding: 9px;
+  margin: 4px 0 10px;
+}
+.editor input:focus { outline: 2px solid #735a9b; }
+.acoes { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.remover, .aviso { color: #9c3228; }
+.remover:hover { background: #fff1ef; }
+.cancelar:hover { text-decoration: underline; }
+.editor .botao { width: auto; margin: 0; padding: 10px 18px; }
+.editor .botao:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 </style>

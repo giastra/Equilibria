@@ -1,8 +1,11 @@
 <script setup>
 import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { equilibraStore } from './stores/counter'
 import { icon, img } from './utils/assets'
 
 const route = useRoute()
+const dados = equilibraStore()
+dados.loadUser(0)
 
 const links = [
   { nome: 'Início', rota: 'inicio', icone: 'inicio' },
@@ -31,10 +34,10 @@ const ativo = (rota) => route.name === rota
     <div class="direita">
       <span class="energia">
         <img :src="icon('energia-escuro')" alt="" class="ico" />
-        72%
+        {{ dados.getEnergy == null ? '…' : dados.getEnergy + '%' }}
       </span>
       <img :src="icon('sino-claro')" alt="Notificações" class="ico" />
-      <span class="avatar">A</span>
+      <span class="avatar">{{ dados.getName?.[0]?.toUpperCase() ?? '…' }}</span>
     </div>
   </header>
 
