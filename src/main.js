@@ -3,6 +3,7 @@ import './assets/css/navbar.css'
 import './assets/css/inicio.css'
 import './assets/css/mapa.css'
 
+import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'

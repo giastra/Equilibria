@@ -1,0 +1,28 @@
+{
+  "user": [
+    {
+      "id": "0",
+      "name": "Giastra",
+      "email": "giastra@gimail.com",
+      "title": "FMAD - 2º Ano",
+      "badges": [
+        {"id": 1, "date": 15},
+        {"id": 4, "date": 15}
+      ] ,
+      "avatar": [],
+      "energy": 100,
+      "xP": 1355,
+      "tasks": [
+        {"id": 1, "name": "Tarefa 1", "description": "Descrição da tarefa 1", "completed": false, "points": 10,"energy": -10, "dateCompleted": null, "dateStart": null, "dateEnd": null},
+        {"id": 2, "name": "Tarefa 2", "description": "Descrição da tarefa 2", "completed": true, "points": 20,"energy": 20, "dateCompleted": null, "dateStart": null, "dateEnd": null}
+      ],
+      "days": [
+        {"id": 1, "date": "2024-06-01", "tasksCompleted": 2, "energySpent": 20, "XPgained": 30, "emontion": "happy", "sleepHours": 8},
+        {"id": 2, "date": "2024-06-02", "tasksCompleted": 1, "energySpent": 10, "XPgained": 10, "emontion": "sad", "sleepHours": 6}
+      ],
+      "password": "123456"
+    }
+
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
