@@ -64,7 +64,8 @@ export const useJogadorStore = defineStore('jogador', {
     },
 
     // soma XP e Energia (a Energia fica entre 0 e energiaMax)
-    async aplicarEfeitos(xp, energia) {
+    // se não forem passados argumentos, usa os valores atuais do utilizador
+    async aplicarEfeitos(xp=this.utilizador.xp, energia=this.utilizador.energia) {
       const u = this.utilizador
       const novaEnergia = Math.min(u.energiaMax, Math.max(0, u.energia + energia))
       const novoXp = Math.max(0, u.xp + xp)
