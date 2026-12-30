@@ -1,8 +1,26 @@
 <script setup>
+import { onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { icon, img } from './utils/assets'
+import { useJogadorStore } from './stores/jogadorStore'
+import { useMissoesStore } from './stores/missoesStore'
+import { useBemEstarStore } from './stores/bemEstarStore'
+import { useMapaStore } from './stores/mapaStore'
 
 const route = useRoute()
+const jogador = useJogadorStore()
+const missoes = useMissoesStore()
+const bemEstar = useBemEstarStore()
+const mapa = useMapaStore()
+
+// carrega os dados do JSON Server uma vez, ao abrir a app
+onMounted(() => {
+  jogador.fetchUtilizador()
+  missoes.fetchMissoes()
+  bemEstar.fetchOpcoes()
+  bemEstar.fetchRegistoHoje()
+  mapa.fetchZonas()
+})
 
 const links = [
   { nome: 'Início', rota: 'inicio', icone: 'inicio' },
@@ -31,10 +49,10 @@ const ativo = (rota) => route.name === rota
     <div class="direita">
       <span class="energia">
         <img :src="icon('energia-escuro')" alt="" class="ico" />
-        72%
+        {{ jogador.carregado ? jogador.utilizador.energia : '–' }}%
       </span>
       <img :src="icon('sino-claro')" alt="Notificações" class="ico" />
-      <span class="avatar">A</span>
+      <span class="avatar">{{ jogador.carregado ? jogador.utilizador.nome[0] : '' }}</span>
     </div>
   </header>
 
@@ -42,94 +60,3 @@ const ativo = (rota) => route.name === rota
     <RouterView />
   </main>
 </template>
-
-<style scoped>
-.navbar {
-  background: var(--azul);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 56px;
-}
-
-.marca {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-}
-
-.marca-icone {
-  height: 56px;
-  width: auto;
-  display: block;
-}
-
-.marca-nome {
-  color: #fff;
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-}
-
-.ico {
-  width: 20px;
-  height: 20px;
-  display: block;
-}
-
-.links {
-  display: flex;
-  gap: 8px;
-}
-
-.links a {
-  color: #fff;
-  text-decoration: none;
-  font-weight: 700;
-  padding: 12px 20px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.links a.router-link-exact-active {
-  background: var(--creme);
-  color: var(--azul);
-}
-
-.direita {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.energia {
-  background: var(--laranja);
-  color: var(--azul);
-  font-weight: 800;
-  padding: 10px 16px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.avatar {
-  background: var(--roxo-claro);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-}
-
-.conteudo {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 48px 80px;
-}
-</style>

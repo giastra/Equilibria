@@ -1,0 +1,149 @@
+/* Página Início (InicioView.vue) — tudo dentro de .pagina-inicio */
+
+.pagina-inicio .semana {
+  color: var(--verde);
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+
+.pagina-inicio .topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32px;
+}
+
+.pagina-inicio .com-icone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+/* Nível e XP */
+.pagina-inicio .nivel {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.pagina-inicio .nivel-caixa {
+  background: var(--roxo);
+  color: #fff;
+  border-radius: 12px;
+  padding: 8px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+
+.pagina-inicio .nivel-caixa strong {
+  font-size: 28px;
+}
+
+.pagina-inicio .nivel-info {
+  min-width: 310px;
+}
+
+.pagina-inicio .nivel-info small {
+  color: var(--cinza);
+}
+
+/* Grelha de 3 colunas */
+.pagina-inicio .grelha {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.pagina-inicio .coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pagina-inicio .metrica {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+/* Check-in de humor */
+.pagina-inicio .humores {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pagina-inicio .humor {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+}
+
+.pagina-inicio .cara {
+  width: 56px;
+  height: 48px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.pagina-inicio .cara--esgotado { background: #c0392b; }
+.pagina-inicio .cara--baixo { background: var(--castanho); }
+.pagina-inicio .cara--normal { background: var(--laranja); }
+.pagina-inicio .cara--bem { background: #5cc59a; }
+.pagina-inicio .cara--otimo { background: var(--verde); }
+
+.pagina-inicio .humor.ativo .cara {
+  outline: 3px solid var(--roxo);
+}
+
+/* Atividades da tarde */
+.pagina-inicio .atividade {
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 2px solid var(--borda);
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: inherit;
+  color: inherit;
+}
+
+.pagina-inicio .atividade.ativa {
+  border: 3px solid var(--roxo);
+  background: var(--verde-claro);
+}
+
+.pagina-inicio .atividade small {
+  color: var(--cinza);
+}
+
+.pagina-inicio .icone-caixa {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--creme);
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+}
+
+.pagina-inicio .icone-caixa .ico {
+  width: 24px;
+  height: 24px;
+}
