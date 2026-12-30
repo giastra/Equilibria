@@ -2,15 +2,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
 
 body{
-    background: var(--fundo-principal, #FFF5E8);}
-
-main{
-    display: flex;
-    width: 1440px;
-    height: 1024px;
+    background: var(--fundo-principal, #FFF5E8);
+    display: inline-flex;
+    padding: 32px;
     flex-direction: column;
     align-items: flex-start;
+}
 
+main{
 
 }
 
@@ -21,10 +20,10 @@ font-family: Fredoka;
 font-size: 32px;
 font-style: normal;
 font-weight: 600;
-line-height: 40px; /* 125% */
+/* line-height: 40px; /* 125% */
 
-    padding-left: 80px;
-    padding-right: 80px;
+    /* padding-left: 80px;
+    padding-right: 80px;  */
 }
 
 p{color: var(--texto-secundario, #4D5768);
@@ -34,10 +33,10 @@ font-family: Nunito;
 font-size: 16px;
 font-style: normal;
 font-weight: 400;
-line-height: 24px; /* 150% */
-
+/* line-height: 24px; /* 150% */
+/* 
     padding-left: 80px;
-    padding-right: 80px;
+    padding-right: 80px; */ 
 }
 
 h1{color: var(--texto-principal, #202D40);
@@ -47,10 +46,45 @@ font-family: Fredoka;
 font-size: 40px;
 font-style: normal;
 font-weight: 600;
-line-height: 48px; /* 120% */
-letter-spacing: -0.5px;
+/* line-height: 48px; 120% */
+/* letter-spacing: -0.5px;
     padding-left: 80px;
-    padding-right: 80px;
+    padding-right: 80px; */
 }
 
+h3{color: var(--texto-principal, #202D40);
 
+/* Título 2 */
+font-family: Fredoka;
+font-size: 32px;
+font-style: normal;
+font-weight: 600;
+/* line-height: 40px; 125% */
+}
+
+.rua{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content:space-evenly;
+    background: rgb(255, 255, 255);
+    /* width: 100%; */
+    gap: 16px;
+    padding: 24px;
+    border-radius: 8px;
+    
+}
+
+.coluna{
+    display: flex;
+    flex-direction: column;
+}
+
+span{
+    color: #4D5768;
+    font-family: Nunito;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+}
