@@ -1,214 +1,418 @@
 <script setup>
 import { ref, computed, onUnmounted } from 'vue'
 import { icon } from '../utils/assets'
-import { equilibraStore } from '../stores/counter'
-import { get, patch } from '../stores/api'
+import { useJogadorStore } from '../stores/jogadorStore'
+import { useMissoesStore } from '../stores/missoesStore'
+import { API_BASE_URL } from '../api/config'
+import { get, patch } from '../api/api'
 
+defineOptions({ name: 'PainelSessoes' })
+
+/* Recebe os dados da página inicial */
 const props = defineProps(['missoes', 'humor', 'aEditar'])
-const store = equilibraStore()
+
+const store = useJogadorStore()
+const tarefas = useMissoesStore()
+
+/* Opções disponíveis */
 const opcoes = [
   {
     id: 'individual',
     titulo: 'Estudo individual',
     icone: 'livro-verde',
     xp: 20,
-    energia: -20,
+    energia: -20
   },
   {
     id: 'grupo',
     titulo: 'Estudo em grupo',
     icone: 'grupo-lilas',
     xp: 15,
-    energia: -15,
+    energia: -15
   },
   {
     id: 'descanso',
     titulo: 'Descanso',
     icone: 'lua-laranja',
     xp: 0,
-    energia: 25,
-  },
+    energia: 25
+  }
 ]
-const pausas = ['Pausa livre', 'Respiração', 'Música', 'Caminhada']
-const sugestao = computed(
-  () =>
-    ({
-      esgotado: 'descanso',
-      baixo: 'grupo',
-      normal: 'individual',
-      bem: 'individual',
-      otimo: 'individual',
-    })[props.humor],
-)
-const dialogo = ref(null)
-const escolha = ref(null)
-const descanso = computed(() => escolha.value?.id === 'descanso')
-const disponiveis = computed(() =>
-  props.missoes.filter((m) => !m.feita && !m.premiada),
-)
-const idMissao = ref(null)
-const missao = computed(() =>
-  disponiveis.value.find((m) => m.id === idMissao.value),
-)
-const colega = ref('')
-const pausa = ref(pausas[0])
-const minutos = ref(25)
-const fase = ref('configurar')
-const restante = ref(0)
-const erro = ref('')
-const audio = ref('')
-const leitor = ref(null)
-const ganho = ref(0)
-let fim, intervalo, codigo
-const formatar = (n) => String(n).padStart(2, '0')
-const segundos = computed(() => Math.ceil(restante.value / 1000))
-const tempo = computed(
-  () =>
-    formatar(Math.floor(segundos.value / 60)) +
-    ':' +
-    formatar(segundos.value % 60),
-)
-const respiracao = computed(() =>
-  (minutos.value * 60 - segundos.value) % 10 < 4
-    ? 'Inspira devagar'
-    : 'Expira devagar',
-)
+
+/* Tipos de pausa */
+const pausas = ['Pausa livre', 'Respiração', 'Caminhada']
+
+/* Sugere uma atividade de acordo com o humor */
+const sugestao = computed(() => {
+  if (props.humor === 'esgotado') {
+    return 'descanso'
+  }
+
+  if (props.humor === 'baixo') {
+    return 'grupo'
+  }
+
+  return 'individual'
+})
+
+/* Dados da sessão */
+const modal = ref(null) /* «Cria uma referência ao modal para permitir a sua abertura e fecho através do JavaScript.» */
+const escolha = ref(null) /* Guarda a opção escolhida pelo utilizador. */
+const idMissao = ref(null) /* Guarda o identificador da missão selecionada. */
+const colega = ref('') /* Guarda o nome do colega, inicialmente vazio. */
+const pausa = ref('Pausa livre') /* Define a pausa livre como opção inicial. */
+const minutos = ref(25) /* Define a duração inicial de 25 minutos. */
+const fase = ref('configurar') /* Define a configuração como fase inicial. */
+const restante = ref(0) /* Guarda o tempo restante, inicialmente zero. */
+const erro = ref('') /* Guarda mensagens de erro, inicialmente vazio. */
+const ganho = ref(0) /* Guarda a recompensa obtida, inicialmente zero. */
+
+/* utiliza-se ref pq permite atualizar automaticamente a interface */
+
+
+/* Variáveis do temporizador */
+let fim = undefined
+let intervalo = undefined
+let codigo = undefined
+
+/* Verifica se foi escolhido o descanso */
+const descanso = computed(() => {
+  if (!escolha.value) {
+    return false
+  }
+
+  return escolha.value.id === 'descanso'
+})
+
+
+/* Guarda as missões que ainda estão disponíveis */
+const disponiveis = computed(() => {
+  const lista = []
+
+  for (const missao of props.missoes || []) {
+    if (!missao.feita && !missao.premiada) {
+      lista.push(missao)
+    }
+  }
+
+  return lista
+})
+
+/* Procura a missão selecionada */
+const missao = computed(() => {
+  for (const tarefa of disponiveis.value) {
+    if (tarefa.id === idMissao.value) {
+      return tarefa
+    }
+  }
+
+  return null
+})
+
+
+/* Adiciona um zero aos números inferiores a 10 */
+function formatar(numero) {
+  if (numero < 10) {
+    return '0' + numero
+  }
+
+  return String(numero)
+}
+
+/* Converte os milissegundos em segundos */
+const segundos = computed(() => {
+  return Math.ceil(restante.value / 1000)
+})
+
+/* Apresenta o tempo no formato 00:00 */
+const tempo = computed(() => {
+  const min = Math.floor(segundos.value / 60)
+  const seg = segundos.value % 60
+
+  return formatar(min) + ':' + formatar(seg)
+})
+
+/* Orienta o exercício de respiração */
+const respiracao = computed(() => {
+  const decorrido = minutos.value * 60 - segundos.value
+
+  if (decorrido % 10 < 4) {
+    return 'Inspira devagar'
+  }
+
+  return 'Expira devagar'
+})
+
+/* Verifica se é possível iniciar a sessão */
 const bloqueio = computed(() => {
-  if (!Number.isFinite(store.getEnergy) || !Number.isFinite(store.getXP))
-    return 'A aguardar os dados do utilizador. Verifica se a API está ligada.'
-  if (descanso.value) return ''
-  if (!disponiveis.value.length)
+  if (!escolha.value) {
+    return ''
+  }
+
+  if (
+    !Number.isFinite(store.utilizador?.energia) ||
+    !Number.isFinite(store.utilizador?.xp)
+  ) {
+    return 'A aguardar os dados do utilizador.'
+  }
+
+  if (descanso.value) {
+    return ''
+  }
+
+  if (disponiveis.value.length === 0) {
     return 'Adiciona uma missão pendente para começar.'
-  if (store.getEnergy < -escolha.value.energia)
+  }
+
+  if (store.utilizador?.energia < -escolha.value.energia) {
     return 'Energia insuficiente. Podes fazer uma pausa.'
-  if (!missao.value) return 'Escolhe uma missão.'
-  if (escolha.value.id === 'grupo' && !colega.value.trim())
+  }
+
+  if (!missao.value) {
+    return 'Escolhe uma missão.'
+  }
+
+  if (escolha.value.id === 'grupo' && colega.value.trim() === '') {
     return 'Indica o nome de um colega.'
+  }
+
   return ''
 })
 
+/* Abre a janela de configuração da sessão */
 function abrir(opcao) {
   escolha.value = opcao
   fase.value = 'configurar'
   erro.value = ''
   colega.value = ''
-  pausa.value = pausas[0]
-  minutos.value = descanso.value ? 5 : props.humor === 'normal' ? 15 : 25
-  idMissao.value = disponiveis.value[0]?.id ?? null
-  dialogo.value.showModal()
+  pausa.value = 'Pausa livre'
+  ganho.value = 0
+
+  /* Define a duração inicial */
+  if (descanso.value) {
+    minutos.value = 5
+  } else if (props.humor === 'normal') {
+    minutos.value = 15
+  } else {
+    minutos.value = 25
+  }
+
+  /* Seleciona a primeira missão disponível */
+  if (disponiveis.value.length > 0) {
+    idMissao.value = disponiveis.value[0].id
+  } else {
+    idMissao.value = null
+  }
+
+  modal.value.showModal()
 }
 
-function libertarAudio() {
-  leitor.value?.pause()
-  if (audio.value) URL.revokeObjectURL(audio.value)
-  audio.value = ''
-}
-function escolherAudio(e) {
-  libertarAudio()
-  const ficheiro = e.target.files[0]
-  if (ficheiro) audio.value = URL.createObjectURL(ficheiro)
-}
-function tocar() {
-  leitor.value?.play().catch(() => {
-    erro.value = 'Usa os controlos do leitor para iniciar a música.'
-  })
-}
+/* Fecha a janela da sessão */
 function fechar() {
   clearInterval(intervalo)
-  libertarAudio()
-  dialogo.value.close()
+  modal.value.close()
   escolha.value = null
 }
+
+/* Para o temporizador ao sair da página */
 onUnmounted(() => {
   clearInterval(intervalo)
-  libertarAudio()
 })
 
+/* Confirma se o utilizador pretende abandonar a sessão */
 function sair() {
-  if (fase.value === 'guardar') return
-  if (
-    ['ativa', 'pausada', 'erro'].includes(fase.value) &&
-    !window.confirm('Sair da sessão sem continuar?')
-  )
+  if (fase.value === 'guardar') {
     return
+  }
+
+  if (
+    fase.value === 'ativa' ||
+    fase.value === 'pausada' ||
+    fase.value === 'erro'
+  ) {
+    const confirmar = window.confirm('Sair da sessão sem continuar?')
+
+    if (!confirmar) {
+      return
+    }
+  }
+
   fechar()
 }
+
+/* Inicia uma nova sessão */
 function iniciar() {
-  if (bloqueio.value || fase.value !== 'configurar') return
+  if (bloqueio.value || fase.value !== 'configurar') {
+    return
+  }
+
   codigo = crypto.randomUUID()
+
+  /* Converte os minutos em milissegundos */
   restante.value = minutos.value * 60000
+
   retomar()
 }
+
+/* Atualiza o tempo restante */
 function atualizar() {
   restante.value = Math.max(0, fim - Date.now())
-  if (!restante.value) concluir()
-}
-function retomar() {
-  fase.value = 'ativa'
-  fim = Date.now() + restante.value
-  intervalo = setInterval(atualizar, 250)
-  tocar()
-}
-function suspender() {
-  clearInterval(intervalo)
-  leitor.value?.pause()
-  atualizar()
-  if (restante.value) fase.value = 'pausada'
+
+  if (restante.value === 0) {
+    concluir()
+  }
 }
 
-// O mesmo código é reutilizado ao repetir um pedido que falhou.
-async function concluir() {
-  if (!['ativa', 'erro'].includes(fase.value)) return
+/* Inicia ou retoma o temporizador */
+function retomar() {
   clearInterval(intervalo)
-  leitor.value?.pause()
+
+  fase.value = 'ativa'
+  fim = Date.now() + restante.value
+
+  intervalo = setInterval(atualizar, 250)
+}
+
+/* Coloca a sessão em pausa */
+function suspender() {
+  clearInterval(intervalo)
+
+  atualizar()
+
+  if (restante.value > 0) {
+    fase.value = 'pausada'
+  }
+}
+
+/* Conclui a sessão e guarda os resultados na API */
+async function concluir() {
+  if (fase.value !== 'ativa' && fase.value !== 'erro') {
+    return
+  }
+
+  clearInterval(intervalo)
+
   fase.value = 'guardar'
   erro.value = ''
-  const base = 'http://localhost:3000'
-  const rota = 'user/' + store.user.id
-  const a = escolha.value
+
+  const base = API_BASE_URL
+  const atividade = escolha.value
   const tarefa = missao.value
+
   try {
+    const rota = 'utilizador'
+
+    /* Obtém os dados atualizados do utilizador */
     let dados = await get(base, rota)
-    const registos = dados.sessoes ?? []
-    let registo = registos.find((s) => s.id === codigo)
-    if (!registo) {
-      if (
-        !descanso.value &&
-        (!tarefa || registos.some((s) => s.missao === tarefa.chave))
-      ) {
-        throw new Error('Esta missão já não está disponível.')
+
+    const registos = dados.sessoes || []
+
+    /* Verifica se a sessão já foi guardada */
+    let registo = null
+
+    for (const sessao of registos) {
+      if (sessao.id === codigo) {
+        registo = sessao
+        break
       }
-      if (dados.energy + a.energia < 0) throw new Error('Energia insuficiente.')
-      const energia = Math.min(100, dados.energy + a.energia)
+    }
+
+    /* Guarda apenas sessões que ainda não existem */
+    if (!registo) {
+
+      /* Evita concluir a mesma missão duas vezes */
+      if (!descanso.value) {
+        if (!tarefa) {
+          throw new Error('Esta missão já não está disponível.')
+        }
+
+        for (const sessao of registos) {
+          if (sessao.missao === tarefa.chave) {
+            throw new Error('Esta missão já não está disponível.')
+          }
+        }
+      }
+
+      /* Calcula a nova energia */
+      let energia = dados.energia + atividade.energia
+
+      if (energia < 0) {
+        throw new Error('Energia insuficiente.')
+      }
+
+      if (energia > dados.energiaMax) {
+        energia = dados.energiaMax
+      }
+
+      /* Cria o registo da sessão */
       registo = {
         id: codigo,
-        tipo: a.id,
+        tipo: atividade.id,
         minutos: minutos.value,
-        xp: a.xp,
-        energia: energia - dados.energy,
+        xp: atividade.xp,
+        energia: energia - dados.energia,
         data: new Date().toISOString(),
-        missao: descanso.value ? null : tarefa.chave,
-        pausa: descanso.value ? pausa.value : null,
+        missao: null,
+        pausa: null
       }
-      dados = await patch(base, rota, {
-        energy: energia,
-        xP: dados.xP + a.xp,
-        sessoes: [...registos, registo],
-        ...(a.id === 'grupo'
-          ? { redeSuporte: (dados.redeSuporte ?? 0) + 1 }
-          : {}),
-        ...(descanso.value ? { bemEstar: (dados.bemEstar ?? 0) + 1 } : {}),
-      })
+
+      if (descanso.value) {
+        registo.pausa = pausa.value
+      } else {
+        registo.missao = tarefa.chave
+      }
+
+      /* Guarda o nome do colega no estudo em grupo */
+      if (atividade.id === 'grupo') {
+        registo.colega = colega.value.trim()
+      }
+
+      /* Adiciona a sessão à lista de registos */
+      registos.push(registo)
+
+      /* Prepara os dados a atualizar */
+      const atualizarDados = {
+        energia,
+        xp: dados.xp + atividade.xp,
+        sessoes: registos
+      }
+
+      /* Aumenta a rede de suporte */
+      if (atividade.id === 'grupo') {
+        atualizarDados.redeSuporte = (dados.redeSuporte || 0) + 1
+      }
+
+      /* Aumenta o bem-estar */
+      if (descanso.value) {
+        atualizarDados.bemEstar = (dados.bemEstar || 0) + 1
+      }
+
+      /* Guarda as alterações na API */
+      dados = await patch(base, rota, atualizarDados)
     }
-    store.user = dados
+
+    /* Atualiza os dados apresentados na aplicação */
+    if (tarefa?.origem && !descanso.value) {
+      // A recompensa já foi contabilizada na sessão.
+      await patch(base, 'missoes/' + tarefa.origem, { feita: true })
+      const original = tarefas.missoes.find(m => m.id === tarefa.origem)
+      if (original) original.feita = true
+    }
+    store.utilizador = dados
     ganho.value = registo.energia
     fase.value = 'fim'
+
   } catch (e) {
     fase.value = 'erro'
-    erro.value =
-      e.message === 'Energia insuficiente.' || e.message.includes('disponível')
-        ? e.message
-        : 'Não foi possível confirmar a gravação. Verifica a API e tenta novamente.'
+
+    if (
+      e.message === 'Energia insuficiente.' ||
+      e.message === 'Esta missão já não está disponível.'
+    ) {
+      erro.value = e.message
+    } else {
+      erro.value = 'Não foi possível guardar. Verifica a API e tenta novamente.'
+    }
   }
 }
 </script>
@@ -241,7 +445,7 @@ async function concluir() {
       </small>
     </button>
     <dialog
-      ref="dialogo"
+      ref="modal"
       aria-labelledby="titulo-sessao"
       @cancel.prevent="sair"
     >
@@ -285,18 +489,9 @@ async function concluir() {
           <template v-else>
             <label
               >Tipo de pausa
-              <select v-model="pausa" @change="libertarAudio">
+              <select v-model="pausa">
                 <option v-for="p in pausas" :key="p">{{ p }}</option>
               </select>
-            </label>
-            <label v-if="pausa === 'Música'"
-              >Escolhe um áudio do teu dispositivo
-              <input
-                type="file"
-                accept="audio/*"
-                required
-                @change="escolherAudio"
-              />
             </label>
           </template>
           <fieldset>
@@ -384,14 +579,6 @@ async function concluir() {
         >
           Tentar novamente
         </button>
-        <audio
-          v-if="audio"
-          v-show="fase === 'ativa'"
-          :src="audio"
-          ref="leitor"
-          controls
-          loop
-        ></audio>
       </div>
     </dialog>
   </section>
@@ -588,13 +775,9 @@ fieldset {
   font-variant-numeric: tabular-nums;
   color: #735a9b;
 }
-progress,
-audio {
+progress {
   width: 100%;
   accent-color: #287a60;
-}
-audio {
-  margin-top: 15px;
 }
 [role='alert'] {
   color: #923e30;

@@ -1,5 +1,5 @@
 <template>
-  <div class="inicio">
+  <div v-if="jogador.carregado" class="inicio">
 
     <!-- CABEÇALHO -->
 
@@ -32,8 +32,8 @@
           </div>
 
           <small>
-            Construtor de Hábitos · faltam {{ xpMax - xp }}
-            XP para Navegador
+            {{ jogador.tituloAtual?.titulo }}
+            <span v-if="jogador.proximoTitulo"> · faltam {{ jogador.xpEmFalta }} XP para {{ jogador.proximoTitulo.titulo }}</span>
           </small>
         </div>
       </div>
@@ -43,13 +43,13 @@
 
     <div class="info-central">
       <p class="semana">
-        Semana 7 de 13
+        Semana {{ jogador.utilizador.semana }} de {{ jogador.utilizador.totalSemanas }}
         <br />
         época de avaliações a chegar
       </p>
 
       <p class="sub">
-        Tens {{ energia }} de 100 pontos de Energia hoje.
+        Tens {{ energia }} de {{ jogador.utilizador.energiaMax }} pontos de Energia hoje.
       </p>
     </div>
 
@@ -196,6 +196,15 @@
             class="mascote"
           />
         </div>
+
+      <section class="cartao metricas">
+        <h2>A tua semana</h2>
+        <div v-for="item in jogador.metricasSemana" :key="item.nome">
+          <div class="linha-titulo">{{ item.nome }} <strong>{{ item.texto }}</strong></div>
+          <progress :class="['barra', 'barra--' + item.cor]" :value="item.pct" max="100"></progress>
+        </div>
+      </section>
+
       </div>
 
       <!-- COLUNA CENTRAL -->
@@ -271,7 +280,7 @@
         >
           <input
             type="checkbox"
-            v-model="m.feita" :disabled="m.premiada"
+            :checked="m.feita" @change="alternar(m)" :disabled="m.premiada"
             class="escondido"
           />
 
@@ -320,181 +329,72 @@
 </template>
 
 <script setup>
-
-/* Importação das ferramentas do Vue para gerir variáveis
-reativas, cálculos e alterações na interface. 
-(cria variáveis reativas + calcula valores automaticamente + observa alterações numa variável 
-e executa uma ação quando esta muda + espera que o Vue termine de atualizar a interface antes 
-de executar a próxima ação.)*/
-
 import { ref, computed, watch, nextTick } from 'vue'
-
-
 import { icon, img } from '../utils/assets'
-
-/* Importa o componente responsável pelas sessões de estudo 
-individual, estudo em grupo e descanso.*/
-
 import Sessoes from '../components/Sessoes.vue'
+import { useJogadorStore } from '../stores/jogadorStore'
+import { useMissoesStore } from '../stores/missoesStore'
+import { useBemEstarStore } from '../stores/bemEstarStore'
 
-/* Importa a função que permite aceder aos dados partilhados do utilizador, 
-como o nome, energia, XP e nível. */
-import { equilibraStore } from '@/stores/counter'
+const jogador = useJogadorStore()
+const tarefas = useMissoesStore()
+const bemEstar = useBemEstarStore()
+const nome = computed(() => jogador.utilizador?.nome)
+const energia = computed(() => jogador.utilizador?.energia)
+const xp = computed(() => jogador.utilizador?.xp)
+const nivel = computed(() => jogador.nivel)
+const xpMax = computed(() => jogador.xpObjetivo)
 
-
-const user = equilibraStore()  /* Permite aceder à store onde estão guardados os dados do utilizador. */
-
-/* Verifica se o nome do utilizador está disponível.
-Caso seja null ou undefined, apresenta reticências.
-Caso contrário, apresenta o nome do utilizador. */
-
-const nome = computed(() => {
-  if (user.getName === null || user.getName === undefined) {
-    return "..."
-  } else {
-    return user.getName
-  }
-})
-
-
-/* Obtém a energia do utilizador. Caso não esteja disponível, apresenta 0. */
-
-const energia = computed(() => {
-  if (user.getEnergy === null || user.getEnergy === undefined){
-    return 0
-  } else {
-    return user.getEnergy
-  }
-})
-
-/* Obtém o xp do utilizador. Caso não esteja disponível, apresenta 0. */
-
-const xp = computed(() => {
-  if (user.getXP === null || user.getXP === undefined){
-    return 0 
-  } else {
-    return user.getXP
-  }
-})
-
-/* Obtém o nevel  do utilizador. Caso não esteja disponível, apresenta 0. */
-
-
-const nivel = computed (() => {
-  if (user.getLevel === null || user.getLevel === undefined){
-    return 0 
-  } else {
-    return user.getLevel
-  }
-})
-
-
-/* calcula o total de XP necessário para atingir o proximo nivel  */
-
-
-const xpMax = computed(() => {
-  const proximoNivel = nivel.value +1
-  const pontosNecessarios = 500 * proximoNivel
-  return pontosNecessarios
-
-
-})
-
-
-/* card de missões  */
-
-const missoes = ref([
-  {
-    id: 1,
-    titulo: 'Aula de Engenharia de Software',
-    detalhe: 'Tarefa · 2h',
-    xp: 10,
-    energia: -10,
-    feita: false,
-  },
-  {
-    id: 2,
-    titulo: 'Almoço com o grupo do AMA',
-    detalhe: 'Rede de suporte · 1h',
-    xp: 10,
-    energia: 5,
-    feita: false,
-  },
-  {
-    id: 3,
-    titulo: 'Rever apontamentos de Bases de Dados',
-    detalhe: 'Sessão de estudo · 45 min',
-    xp: 20,
-    energia: -15,
-    feita: false,
-  },
-  {
-    id: 4,
-    titulo: 'Ficha F08 de Vue',
-    detalhe: 'Tarefa partilhada com a Clara · 1h30',
-    xp: 10,
-    energia: -15,
-    feita: false,
-  },
-])
-
-/* Identifica as missões guardadas no navegador */
-
+// Mantém as edições locais e usa as missões de hoje como lista inicial.
 const chaveMissoes = 'equilibria:missoes:0:v1'
-
-/* Guarda possíveis mensagens de erro  */
- const aviso = ref("")
-
- try {
-  const dados = localStorage.getItem(chaveMissoes)
-
-  // Verifica se existem missões guardadas
-  if (dados !== null) {
-    const guardadas = JSON.parse(dados)
-
-    if (Array.isArray(guardadas)) {
-      missoes.value = guardadas
-    }
+const aviso = ref('')
+const missoes = ref([])
+let personalizadas = false
+try {
+  const lista = JSON.parse(localStorage.getItem(chaveMissoes))
+  if (Array.isArray(lista)) {
+    personalizadas = true
+    missoes.value = lista.map(m => ({ ...m, chave: m.chave ?? crypto.randomUUID() }))
   }
 } catch {
   aviso.value = 'Não foi possível ler as missões guardadas neste navegador.'
 }
 
-
-// Guarda automaticamente as alterações das missões
-watch(missoes, (lista) => {
-
-  /* Observa as alterações nas missões e guarda-as automaticamente
-no navegador. Caso ocorra um erro, apresenta um aviso. */
-
+watch(missoes, lista => {
   try {
-    const dados = JSON.stringify(lista) /* Converte a lista de missões em texto JSON */
-
-    localStorage.setItem(chaveMissoes, dados) /* Guarda os dados das missões no navegador */
-    aviso.value = '' /*  Limpa qualquer mensagem de aviso anterior */
-
+    localStorage.setItem(chaveMissoes, JSON.stringify(lista))
+    aviso.value = ''
   } catch {
-    /* Se ocorrer um erro ao guardar as missões, define uma mensagem de aviso */
     aviso.value = 'Não foi possível guardar as missões.'
   }
-}, { deep: true }) // Deteta alterações nas propriedades de cada missão
+}, { deep: true })
 
-
-/* Cria uma chave única para cada missão que ainda não tenha uma */
-
-for (const missao of missoes.value) { /* percorre todas as missões da lista  */
-  if (missao.chave === undefined || missao.chave === null) { /* se não houver missões */
-    missao.chave = crypto.randomUUID() /* Gera e atribui uma chave única à missão */
+watch(() => tarefas.missoesHoje, lista => {
+  if (!personalizadas && lista.length) {
+    personalizadas = true
+    missoes.value = lista.map(m => ({
+      ...m, id: Number(m.id), origem: m.id, chave: 'api-' + m.id,
+      detalhe: m.categoria + ' · ' + m.duracao
+    }))
   }
+  for (const m of missoes.value) {
+    const original = lista.find(t => t.id === m.origem)
+    if (original && !m.premiada) m.feita = original.feita
+  }
+}, { immediate: true, deep: true })
+
+async function alternar(m) {
+  if (!m.origem) {
+    m.feita = !m.feita
+    return
+  }
+  await tarefas.alternarMissao(m.origem)
 }
 
-
-
-/* Verifica se existem sessões concluídas*/
-watch(() => user.user.sessoes, (registos) => {
+watch([() => jogador.utilizador?.sessoes, missoes], ([registos]) => {
   if (Array.isArray(registos)) {
 
-    for (const missao of missoes.value) { 
+    for (const missao of missoes.value) {
       for (const registo of registos) {
 
         if (registo.missao === missao.chave) {
@@ -529,26 +429,16 @@ const rascunho = ref(null)
 /* Guarda a referência ao elemento de edição*/
 const editor = ref(null)
 
-// Define o próximo identificador das missões
-let proximoId = 1
-
-// Escolhe aleatoriamente um elemento de um array
-function sortear(opcoes) {
-  const posicao = Math.floor(Math.random() * opcoes.length)
-  return opcoes[posicao]
-}
-
-
 
 /* Guarda a referência ao botão Editar */
 const botaoEditar = ref(null)
 
+let proximoId = 1
+
 /* Abre o editor de missões */
 async function editarMissoes() {
-
-  /* Cria uma lista temporária */
+  /* Cria uma lista temporária e recalcula o próximo ID */
   rascunho.value = []
-
   proximoId = 1
 
   /* Copia as missões existentes para o rascunho */
@@ -592,7 +482,6 @@ async function adicionarMissao() {
     feita: false
   })
 
-  /* Aumenta o ID para a próxima missão */
   proximoId++
 
   /* Espera que o Vue atualize a página */
@@ -624,19 +513,47 @@ async function fecharEditor() {
 }
 
 
-/* fiquei aqui */
+
+/* Escolhe uma posição aleatória no array e devolve o valor
+correspondente para atribuir XP ou energia às missões */
+
+function sortear(opcoes) {
+  const posicao = Math.floor(Math.random() * opcoes.length)
+  return opcoes[posicao]
+}
+
+
 
 function guardarMissoes() {
-  if (rascunho.value.some(m => !m.titulo.trim())) return
+  // Se algum título estiver vazio, mantém o editor aberto
+  for (const missao of rascunho.value) {
+    if (missao.titulo.trim() === '') {
+      return
+    }
+  }
 
-  // Só as missões novas recebem valores aleatórios.
-  missoes.value = rascunho.value.map(m => ({
-    ...m,
-    titulo: m.titulo.trim(),
-    detalhe: m.detalhe.trim(),
-    xp: m.xp ?? sortear([5, 10, 15, 20, 25]),
-    energia: m.energia ?? sortear([-20, -15, -10, -5, 5, 10]),
-  }))
+  const lista = []
+
+  for (const missao of rascunho.value) {
+    // Trabalha numa cópia para preservar o rascunho
+    const copia = { ...missao }
+    copia.titulo = copia.titulo.trim()
+    copia.detalhe = copia.detalhe.trim()
+
+    // Sorteia apenas os valores que faltam
+    if (copia.xp == null) {
+      copia.xp = sortear([5, 10, 15, 20, 25])
+    }
+
+    if (copia.energia == null) {
+      copia.energia = sortear([-20, -15, -10, -5, 5, 10])
+    }
+
+    lista.push(copia)
+  }
+
+  personalizadas = true
+  missoes.value = lista
   fecharEditor()
 }
 
@@ -646,7 +563,7 @@ const feitas = computed(() =>
   missoes.value.filter((missao) => missao.feita).length
 )
 
-/* Número de missões concluídas (basicamente é criada uma uma constante chamada pendentes que filtra
+/* Número de missões concluídas (basicamente é criada uma constante chamada pendentes que filtra
 automaticamente as que não foram selecionadas como "por fazer " de todas as missões )*/
 
 const pendentes = computed(() =>
@@ -656,7 +573,7 @@ const pendentes = computed(() =>
 /* /* Calcula automaticamente a percentagem de missões
 concluídas, dividindo o número de missões feitas pelo
 total de missões e multiplicando por 100.
-Se não existirem missões, devolve 0. */ 
+Se não existirem missões, devolve 0. */
 
 const progressoMissoes = computed(() => {
   if (missoes.value.length === 0) return 0
@@ -696,19 +613,19 @@ const humores = [
   },
 ]
 
-/* /* Guarda o estado emocional selecionado pelo utilizador.
-Inicialmente, nenhum estado está selecionado, por isso
-o valor começa a null. */ 
+const humor = computed({
+  get: () => bemEstar.humorHoje,
+  set: valor => bemEstar.registarHumor(valor)
+})
 
-const humor = ref(null)
-
-// =========================
 // MENSAGENS DA LUMI
 // =========================
 
 const mensagem = computed(() => {
-  if (!missoes.value.length) return 'Queres adicionar a primeira missão do dia?'
-  if (pendentes.value === 0) {
+  if (!missoes.value.length){
+    return 'Queres adicionar a primeira missão do dia?'
+  }
+  if(pendentes.value === 0) {
     return 'Completaste todas as missões de hoje! Agora aproveita para descansar.'
   }
 
@@ -755,9 +672,16 @@ const lumi = computed(() => {
   return 'avatar-lumi.svg'
 })
 
-/* Valores de XP e energia */
 
-const sinal = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`)
+/* Apresenta os valores de XP e energia com o respetivo sinal */
+function sinal(n) {
+  if (n > 0) {
+    return '+' + n
+  } else {
+    return '-' + Math.abs(n)
+  }
+}
+
 </script>
 
 <style scoped>
