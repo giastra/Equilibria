@@ -1,10 +1,11 @@
 <template>
-  <div v-if="jogador.carregado" class="inicio">
+  <div v-if="jogador.carregado" class="inicio" :class="{ nublado }">
 
     <!-- CABEÇALHO -->
 
     <div class="topo">
-      <h1>Olá, {{ nome }}!</h1>
+      <h1 v-if="nublado">Hoje está a ser pesado, {{ nome }}.</h1>
+      <h1 v-else>Olá, {{ nome }}!</h1>
 
       <!-- Nível e experiência -->
 
@@ -50,7 +51,9 @@
 
       <p class="sub">
         Tens {{ energia }} de {{ jogador.utilizador.energiaMax }} pontos de Energia hoje.
+      <span v-if="nublado"> Descansar agora também conta como progresso.</span>
       </p>
+      <button v-if="nublado" class="acao-pausa" @click="abrirPausa">Fazer uma pausa de 5 minutos →</button>
     </div>
 
     <!-- GRELHA PRINCIPAL -->
@@ -60,6 +63,17 @@
       <!-- COLUNA ESQUERDA -->
 
       <div class="coluna">
+        <section v-if="nublado" class="cartao dia">
+          <h2>O teu dia</h2>
+          <div class="alerta">
+            <div class="dados"><span>Energia</span><strong>{{ energia }} / {{ jogador.utilizador.energiaMax }}</strong></div>
+            <div class="barra"><span :style="{ width: energia / jogador.utilizador.energiaMax * 100 + '%', background: 'currentColor' }"></span></div>
+          </div>
+          <div v-for="item in jogador.metricasSemana" :key="item.nome">
+            <div class="dados"><span>{{ item.nome }}</span><strong>{{ item.texto }}</strong></div>
+            <div class="barra"><span :style="{ width: Math.min(100, item.pct) + '%', background: 'var(--' + item.cor + ')' }"></span></div>
+          </div>
+        </section>
 
         <!-- Registo emocional -->
 
@@ -196,15 +210,6 @@
             class="mascote"
           />
         </div>
-
-      <section class="cartao metricas">
-        <h2>A tua semana</h2>
-        <div v-for="item in jogador.metricasSemana" :key="item.nome">
-          <div class="linha-titulo">{{ item.nome }} <strong>{{ item.texto }}</strong></div>
-          <progress :class="['barra', 'barra--' + item.cor]" :value="item.pct" max="100"></progress>
-        </div>
-      </section>
-
       </div>
 
       <!-- COLUNA CENTRAL -->
@@ -280,7 +285,9 @@
         >
           <input
             type="checkbox"
-            :checked="m.feita" @change="alternar(m)" :disabled="m.premiada"
+            :checked="m.feita"
+            @change="alternar(m)"
+            :disabled="!m.feita && !m.premiada && m.origem && (tarefas.aGuardar || bloqueada(m))"
             class="escondido"
           />
 
@@ -296,10 +303,11 @@
           <span class="missao-texto">
             <strong>{{ m.titulo }}</strong>
             <small v-if="m.detalhe">{{ m.detalhe }}</small>
-            <small v-if="m.premiada">Recompensa recebida</small>
+            <small v-if="!m.premiada && !m.feita && bloqueada(m)">Conclui a zona anterior no mapa.</small>
           </span>
 
-          <span class="missao-pontos">
+          <span class="missao-pontos" :class="{ recompensa: m.premiada }">
+            <small v-if="m.premiada">Recompensa recebida</small>
             <span class="xp">
               <img
                 :src="icon('xp-lilas')"
@@ -323,17 +331,73 @@
         </template>
       </section>
 
-      <Sessoes :missoes="missoes" :humor="humor" :a-editar="!!rascunho" />
+      <Sessoes :missoes="missoesDisponiveis" :humor="humor" :a-editar="!!rascunho" @revisao-concluida="m => m.feita = true" />
     </div>
+
+    <dialog ref="dialogoPausa" class="pausa-nuvem" aria-labelledby="titulo-pausa" @cancel.prevent="fecharPausa">
+      <template v-if="fasePausa === 'apoio'">
+        <img :src="icon('coracao-verde')" width="32" alt="" />
+        <h2 id="titulo-pausa">Podes ficar só aqui</h2>
+        <p>Se hoje te custa até começar, tudo bem. Estas ideias são opcionais. Não tens de cumprir mais uma lista.</p>
+        <div class="apoio"><strong>Se estás sem forças</strong>Podes encostar as costas e deixar as mãos descansar no colo. Fica assim o tempo que te apetecer.</div>
+        <div class="apoio"><strong>Se tens a cabeça cheia</strong>Experimenta pousar o olhar num objeto perto de ti. Repara só na cor ou na forma, sem pressa.</div>
+        <div class="apoio"><strong>Se as tarefas te pesam</strong>Podes deixar a decisão para mais tarde. Quando voltares, abrir os apontamentos já pode ser o primeiro passo.</div>
+        <details class="apoio">
+          <summary style="cursor: pointer; font-weight: bold">Se quiseres falar com alguém</summary>
+          <p>Uma mensagem pode ser tão simples como «Hoje estou em baixo. Fazes-me companhia um bocadinho?»</p>
+          <p>Também podes falar com o Gabinete de Apoio ao Estudante da tua faculdade ou <a href="https://www.sns24.gov.pt/" target="_blank" rel="noopener noreferrer">consultar o SNS 24 ↗</a>.</p>
+        </details>
+        <button @click="fasePausa = 'convite'">Voltar à pausa</button>
+      </template>
+      <template v-else>
+        <small class="rotulo">PAUSA CONSCIENTE · POMODORO</small>
+        <div class="relogio" :style="{ '--tempo': segundosPausa / 3 + '%' }">
+          <div>
+            <strong role="timer">{{ tempoPausa }}</strong>
+            <small>{{ fasePausa === 'ativa' ? 'inspira… expira…' : 'respira devagar' }}</small>
+          </div>
+        </div>
+        <div aria-live="polite">
+          <template v-if="fasePausa === 'convite'">
+            <h2 id="titulo-pausa">Fazes uma pausa de 5 minutos?</h2>
+            <p>Levanta-te, bebe água ou respira fundo. No fim, recuperas 25 pontos de Energia e ganhas 10 XP.</p>
+            <button @click="iniciarPausa">Começar pausa →</button>
+            <div class="apoio">
+              <strong>Até uma pausa parece dar trabalho?</strong>
+              <p>Há pequenas coisas que podes experimentar sem sair daí.</p>
+              <button class="discreto" @click="fasePausa = 'apoio'">Ver sugestões e apoio →</button>
+            </div>
+            <button class="discreto" @click="fecharPausa">Começar mesmo assim</button>
+          </template>
+          <template v-else-if="fasePausa === 'ativa'">
+            <h2 id="titulo-pausa">Pausa em curso</h2>
+            <p>Afasta-te do ecrã. <span v-if="prototipo">No protótipo, 1 segundo equivale a 1 minuto.</span></p>
+            <button class="discreto" @click="fecharPausa">Cancelar pausa</button>
+          </template>
+          <h2 v-else-if="fasePausa === 'guardar'" id="titulo-pausa">A guardar a pausa…</h2>
+          <template v-else-if="fasePausa === 'erro'">
+            <h2 id="titulo-pausa">Não foi possível guardar a pausa</h2>
+            <button @click="terminarPausa">Tentar novamente</button>
+            <button class="discreto" @click="fecharPausa">Fechar</button>
+          </template>
+          <template v-else>
+            <h2 id="titulo-pausa">Pausa concluída!</h2>
+            <p>+25 Energia · +10 XP</p>
+            <button @click="fecharPausa">Voltar ao início →</button>
+          </template>
+        </div>
+      </template>
+    </dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 import { icon, img } from '../utils/assets'
 import Sessoes from '../components/Sessoes.vue'
 import { useJogadorStore } from '../stores/jogadorStore'
 import { useMissoesStore } from '../stores/missoesStore'
+import { useMapaStore } from '../stores/mapaStore'
 import { useBemEstarStore } from '../stores/bemEstarStore'
 
 const jogador = useJogadorStore()
@@ -341,6 +405,77 @@ const tarefas = useMissoesStore()
 const bemEstar = useBemEstarStore()
 const nome = computed(() => jogador.utilizador?.nome)
 const energia = computed(() => jogador.utilizador?.energia)
+
+// O Pinia atualiza o ecrã após uma missão ou pausa, sem recarregar a página.
+const mapa = useMapaStore()
+const nublado = computed(() => mapa.nublado)
+
+// Em desenvolvimento, cada segundo representa um minuto. Na versão publicada são 5 minutos reais.
+const prototipo = import.meta.env.DEV
+const dialogoPausa = ref(null)
+const fasePausa = ref('convite')
+const segundosPausa = ref(300)
+const tempoPausa = computed(() => {
+  const minutos = Math.floor(segundosPausa.value / 60)
+  const segundos = segundosPausa.value % 60
+  return String(minutos).padStart(2, '0') + ':' + String(segundos).padStart(2, '0')
+})
+let intervaloPausa
+
+function abrirPausa() {
+  if (!nublado.value || !dialogoPausa.value || dialogoPausa.value.open) return
+  fasePausa.value = 'convite'
+  segundosPausa.value = 300
+  dialogoPausa.value.showModal()
+}
+
+function fecharPausa() {
+  if (fasePausa.value === 'guardar') return
+  clearInterval(intervaloPausa)
+  dialogoPausa.value?.close()
+  fasePausa.value = 'convite'
+}
+
+// Se uma sessão baixar a Energia, espera pelo fecho do respetivo diálogo.
+watch([nublado, dialogoPausa], ([baixa, dialogo], anterior, limpar) => {
+  if (!dialogo) return
+  if (!baixa) {
+    if (fasePausa.value !== 'fim') fecharPausa()
+    return
+  }
+  const outro = document.querySelector('dialog[open]')
+  if (outro && outro !== dialogo) {
+    outro.addEventListener('close', abrirPausa, { once: true })
+    limpar(() => outro.removeEventListener('close', abrirPausa))
+  } else abrirPausa()
+}, { flush: 'post' })
+
+function iniciarPausa() {
+  if (fasePausa.value !== 'convite') return
+  fasePausa.value = 'ativa'
+  const passo = prototipo ? 60 : 1
+  const fim = Date.now() + 300000 / passo
+  intervaloPausa = setInterval(() => {
+    segundosPausa.value = Math.max(0, Math.ceil((fim - Date.now()) / 1000) * passo)
+    if (segundosPausa.value === 0) {
+      clearInterval(intervaloPausa)
+      terminarPausa()
+    }
+  }, 200)
+}
+
+async function terminarPausa() {
+  if (fasePausa.value !== 'ativa' && fasePausa.value !== 'erro') return
+  fasePausa.value = 'guardar'
+  const antes = energia.value
+  await jogador.aplicarEfeitos(10, 25)
+  // O jogador pode recuperar Energia suficiente para sair do modo nublado.
+  // Mostramos o resultado antes de deixar o diálogo fechar.
+  fasePausa.value = energia.value > antes ? 'fim' : 'erro'
+}
+
+onBeforeUnmount(() => clearInterval(intervaloPausa))
+
 const xp = computed(() => jogador.utilizador?.xp)
 const nivel = computed(() => jogador.nivel)
 const xpMax = computed(() => jogador.xpObjetivo)
@@ -378,13 +513,26 @@ watch(() => tarefas.missoesHoje, lista => {
     }))
   }
   for (const m of missoes.value) {
-    const original = lista.find(t => t.id === m.origem)
+    // Reconhece também as missões guardadas antes da integração com a API.
+    const original = lista.find(t => t.id === m.origem ||
+      (!m.origem && Number(t.id) === m.id && t.titulo === m.titulo))
+    if (original && !m.origem && !m.premiada) m.origem = original.id
     if (original && !m.premiada) m.feita = original.feita
   }
 }, { immediate: true, deep: true })
 
+function bloqueada(m) {
+  return m.origem && !tarefas.podeFazer(m.origem)
+}
+
+const missoesDisponiveis = computed(() =>
+  missoes.value.filter(m => !m.feita && (m.premiada || !bloqueada(m)))
+)
+
 async function alternar(m) {
-  if (!m.origem) {
+  // A lista diária pode mudar sem repetir os efeitos da missão no mapa.
+  if (m.origem && m.feita) m.premiada = true
+  if (!m.origem || m.premiada) {
     m.feita = !m.feita
     return
   }
@@ -570,7 +718,7 @@ const pendentes = computed(() =>
   missoes.value.length - feitas.value
 )
 
-/* /* Calcula automaticamente a percentagem de missões
+/* Calcula automaticamente a percentagem de missões
 concluídas, dividindo o número de missões feitas pelo
 total de missões e multiplicando por 100.
 Se não existirem missões, devolve 0. */
@@ -622,6 +770,11 @@ const humor = computed({
 // =========================
 
 const mensagem = computed(() => {
+  if (nublado.value) {
+    return fasePausa.value === 'ativa'
+      ? 'Isso, respira comigo. Vamos fazer uma pausa.'
+      : 'Tens menos de 30 pontos de Energia. O nevoeiro no mapa lembra-te de descansar.'
+  }
   if (!missoes.value.length){
     return 'Queres adicionar a primeira missão do dia?'
   }
@@ -657,6 +810,7 @@ const mensagem = computed(() => {
 
 // Expressão da personagem
 const lumi = computed(() => {
+  if (nublado.value) return fasePausa.value === 'ativa' ? 'avatar-lumi-calmo.svg' : 'avatar-lumi-cansado.svg'
   if (missoes.value.length && pendentes.value === 0)
     return 'avatar-lumi-celebrar.svg'
 
@@ -678,13 +832,67 @@ function sinal(n) {
   if (n > 0) {
     return '+' + n
   } else {
-    return '-' + Math.abs(n)
+    return String(n)
   }
 }
 
 </script>
 
 <style scoped>
+/* Início com Energia baixa */
+:global(body:has(.inicio.nublado)) {
+  background: radial-gradient(ellipse at 30% 20%, #fff, transparent 48%), #e9edf3;
+}
+:global(body:has(.inicio.nublado) .navbar .energia) { background: #b83e31; color: white; }
+:global(body:has(.inicio.nublado) .navbar .energia img) { filter: brightness(0) invert(1); }
+.nublado .topo, .nublado .grelha > section, .nublado .coluna > section { filter: saturate(.55); }
+.nublado .topo { flex-wrap: wrap; gap: 18px; }
+.nublado .topo h1 { font-size: clamp(26px, 3vw, 40px); }
+.nublado .info-central { gap: 12px; }
+.nublado .dia { display: grid; gap: 14px; }
+.dia .dados { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.dia .barra { width: 100%; margin-top: 6px; }
+.dia .barra span { display: block; height: 100%; border-radius: inherit; }
+.dia .alerta { color: #a13a2b; font-weight: 800; }
+.pausa-nuvem {
+  width: min(460px, 92vw); max-height: 92dvh; overflow: auto; margin: auto;
+  padding: clamp(18px, 3vw, 30px); border: none; border-radius: 28px;
+  background: white; color: #202d40; text-align: center; line-height: 1.5;
+  box-shadow: 0 16px 42px #23325130;
+}
+.pausa-nuvem::backdrop {
+  background: radial-gradient(ellipse at 30% 30%, #fff9, transparent 55%),
+    radial-gradient(ellipse at 85% 70%, #f9fcffb0, transparent 48%), #dfe5ef91;
+  backdrop-filter: saturate(.45);
+}
+.pausa-nuvem h2 { font-size: 23px; margin: 14px 0; }
+.pausa-nuvem .rotulo { color: #64518e; font-size: 12px; letter-spacing: .06em; }
+.relogio {
+  width: clamp(126px, 23vh, 180px); aspect-ratio: 1; border-radius: 50%;
+  margin: 14px auto; display: grid; place-items: center;
+  background: conic-gradient(#b5a2da var(--tempo), #eef0f6 0);
+}
+.relogio > div { background: white; border-radius: 50%; width: 84%; aspect-ratio: 1; display: grid; align-content: center; }
+.relogio strong { font: 800 clamp(28px, 5vh, 42px)/1.2 Fredoka, sans-serif; font-variant-numeric: tabular-nums; }
+.relogio small { font-size: 12px; }
+.inicio .acao-pausa, .pausa-nuvem button {
+  font: inherit; font-weight: 800; border: 0; padding: 11px 20px; border-radius: 30px;
+  background: #246f57; color: white; cursor: pointer;
+}
+.pausa-nuvem button { margin-top: 14px; }
+.pausa-nuvem .discreto { color: #215e4b; background: transparent; padding: 8px; }
+.pausa-nuvem button:hover, .inicio .acao-pausa:hover { background: #184b3d; color: white; }
+.pausa-nuvem .apoio { text-align: left; background: #e6f3ec; padding: 15px; border-radius: 15px; margin-top: 14px; font-size: 14px; }
+.apoio strong { display: block; margin-bottom: 5px; font-size: 16px; }
+.apoio a { color: #185541; }
+@media (min-width: 1120px) {
+  .nublado:has(.pausa-nuvem[open]) .lumi { position: fixed; left: 4vw; top: 50%; transform: translateY(-50%); width: min(29vw, 350px); margin: 0; }
+  .pausa-nuvem:open::backdrop { mask-image: radial-gradient(ellipse 32vw 210px at 16% 50%, transparent 42%, black 92%); }
+}
+@media (max-width: 960px) {
+  .inicio.nublado .grelha { grid-template-columns: 1fr; }
+  .inicio.nublado .topo { padding: 0; }
+}
 
 .inicio {
   margin: 0 -46px;
@@ -733,132 +941,6 @@ button {
   color: #505962;
   font-size: 14px;
   line-height: 1.5;
-}
-
-/* =========================
-   BARRA DE NAVEGAÇÃO
-========================= */
-
-:global(.navbar:has(+ main .inicio)) {
-  background: #202d40;
-  min-height: 96px;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  padding: 16px max(34px, calc(50% - 606px));
-  border-radius: 0 0 8px 8px;
-}
-
-/* Logótipo e nome */
-
-:global(.navbar:has(+ main .inicio) .marca) {
-  display: flex;
-  align-items: center;
-  justify-self: start;
-  gap: 10px;
-}
-
-:global(.navbar:has(+ main .inicio) .marca-icone) {
-  height: 64px;
-  width: auto;
-  object-fit: contain;
-  transform: translateY(4px);
-}
-
-:global(.navbar:has(+ main .inicio) .marca-nome) {
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1;
-  color: white;
-}
-
-/* Menu central */
-
-:global(.navbar:has(+ main .inicio) .links) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: center;
-  gap: 8px;
-}
-
-:global(.navbar:has(+ main .inicio) .links a) {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  min-height: 42px;
-  border-radius: 30px;
-  font-size: 16px;
-  font-weight: 700;
-  transition: background 0.2s ease;
-}
-
-:global(.navbar:has(+ main .inicio) .links a:hover) {
-  background: #ffffff18;
-}
-
-:global(.navbar:has(+ main .inicio) .links a.router-link-exact-active) {
-  background: var(--verde-claro);
-  color: #202d40;
-}
-
-/* Lado direito da navbar */
-
-:global(.navbar:has(+ main .inicio) .direita) {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  justify-self: end;
-  gap: 30px;
-}
-
-
-/* Energia */
-
-:global(.navbar:has(+ main .inicio) .energia) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  padding: 0 15px;
-  gap: 5px;
-  font-size: 15px;
-  font-weight: 800;
-  border-radius: 30px;
-  background: var(--laranja);
-  color: #202d40;
-  white-space: nowrap;
-}
-
-:global(.navbar:has(+ main .inicio) .energia .ico) {
-  width: 17px;
-  height: 17px;
-}
-
-/* Notificações */
-
-:global(.navbar:has(+ main .inicio) .direita > .ico) {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-/* Avatar do utilizador */
-
-:global(.navbar:has(+ main .inicio) .avatar) {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  font-size: 16px;
-  font-weight: 800;
-  background: var(--roxo-claro);
-  color: #202d40;
-  flex-shrink: 0;
 }
 
 /* =========================
@@ -1254,6 +1336,26 @@ button:focus-visible,
 }
 
 /* Pontos e energia */
+
+.missao:has(.recompensa) {
+  grid-template-columns: auto minmax(0, 1fr);
+  row-gap: 8px;
+}
+
+.missao:has(.recompensa) .caixa {
+  grid-row: span 2;
+}
+
+.missao-pontos.recompensa {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.recompensa small {
+  margin-right: auto;
+  font-size: 14px;
+}
 
 .missao-pontos {
   display: flex;

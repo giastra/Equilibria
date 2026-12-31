@@ -44,7 +44,7 @@ const pausas = ['Pausa livre', 'Respiração', 'Caminhada']
 
 /* Sugere uma atividade de acordo com o humor */
 const sugestao = computed(() => {
-  if (props.humor === 'esgotado') {
+  if (store.utilizador?.energia < 30 || props.humor === 'esgotado') {
     return 'descanso'
   }
 
@@ -86,17 +86,9 @@ const descanso = computed(() => {
 
 
 /* Guarda as missões que ainda estão disponíveis */
-const disponiveis = computed(() => {
-  const lista = []
-
-  for (const missao of props.missoes || []) {
-    if (!missao.feita && !missao.premiada) {
-      lista.push(missao)
-    }
-  }
-
-  return lista
-})
+const disponiveis = computed(() => props.missoes ?? [])
+const revisao = ref(false)
+const emit = defineEmits(['revisao-concluida'])
 
 /* Procura a missão selecionada */
 const missao = computed(() => {
@@ -164,7 +156,7 @@ const bloqueio = computed(() => {
     return 'Adiciona uma missão pendente para começar.'
   }
 
-  if (store.utilizador?.energia < -escolha.value.energia) {
+  if (!missao.value?.premiada && store.utilizador?.energia < -escolha.value.energia) {
     return 'Energia insuficiente. Podes fazer uma pausa.'
   }
 
@@ -298,6 +290,13 @@ async function concluir() {
   const base = API_BASE_URL
   const atividade = escolha.value
   const tarefa = missao.value
+
+  revisao.value = !descanso.value && !!tarefa?.premiada
+  if (revisao.value) {
+    emit('revisao-concluida', tarefa)
+    fase.value = 'fim'
+    return
+  }
 
   try {
     const rota = 'utilizador'
@@ -471,8 +470,9 @@ async function concluir() {
                 required
                 :disabled="!disponiveis.length"
               >
+                <option v-if="!disponiveis.length" :value="null" disabled>Sem missões disponíveis</option>
                 <option v-for="m in disponiveis" :key="m.id" :value="m.id">
-                  {{ m.titulo }}
+                  {{ m.titulo }}{{ m.premiada ? ' · Revisão' : '' }}
                 </option>
               </select>
             </label>
@@ -511,6 +511,9 @@ async function concluir() {
           <p class="efeito" v-if="descanso">
             Recupera até 25 de energia (máximo de 100) e ganha 1 ponto de
             bem-estar.
+          </p>
+          <p class="efeito" v-else-if="missao?.premiada">
+            Já recebeste a recompensa. Esta revisão marca a missão como feita sem gastar energia nem dar novos pontos.
           </p>
           <p class="efeito" v-else>
             Ao terminar, recebes {{ escolha.xp }} XP e gastas
@@ -563,7 +566,8 @@ async function concluir() {
         <p v-else-if="fase === 'guardar'" role="status">A guardar…</p>
         <div v-else-if="fase === 'fim'" class="resultado">
           <h3>{{ descanso ? 'Pausa concluída!' : 'Missão concluída!' }}</h3>
-          <p>
+          <p v-if="revisao">Revisão concluída sem alterar os XP ou a energia.</p>
+          <p v-else>
             {{ descanso ? '+1 bem-estar' : '+' + escolha.xp + ' XP' }} ·
             {{ ganho > 0 ? '+' : '' }}{{ ganho }} energia{{
               escolha.id === 'grupo' ? ' · +1 rede de suporte' : ''

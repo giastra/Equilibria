@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { icon, img } from '../utils/assets'
 import { useJogadorStore } from '../stores/jogadorStore'
 import { useMissoesStore } from '../stores/missoesStore'
@@ -26,30 +26,80 @@ const titulos = {
   auditorio: 'Teste à vista!',
 }
 
-const sinal = (n) => (n > 0 ? '+' : '−') + Math.abs(n)
+const sinal = (n) => n === 0 ? '0' : (n > 0 ? '+' : '−') + Math.abs(n)
+
+const selecionada = ref(null)
+const feitos = ref({})
+const lista = computed(() => zona.value ? missoes.porZona(zona.value.id) : [])
+// Mantém a escolha do estudante na zona atual. Ao mudar de zona,
+// dá prioridade à primeira missão que ainda falta concluir.
+const alvo = computed(() => lista.value.find(m => m.id === selecionada.value)
+  ?? lista.value.find(m => !m.feitaNoMapa) ?? lista.value[0])
+
+const planos = {
+  1: [
+    'Antes da aula, revê o último sumário e escreve uma dúvida.',
+    'Durante a aula, regista um conceito e um exemplo de aplicação num projeto.',
+    'No fim, explica o exemplo por palavras tuas e anota o que ficou por esclarecer.'
+  ],
+  2: [
+    'Confirma com o grupo do AMA a hora e o local do almoço.',
+    'Pergunta como está a correr a semana a cada pessoa.',
+    'Antes de saírem, combinem quando se voltam a encontrar.'
+  ],
+  3: [
+    '10 min · Revê as diferenças entre chave primária e chave estrangeira.',
+    '20 min · Desenha as tabelas Alunos e Inscrições. Escreve um JOIN para listar as inscrições de cada aluno.',
+    '15 min · Sem consultar os apontamentos, explica como incluir alunos sem inscrições. Confere a resposta.'
+  ],
+  4: [
+    '15 min · Lê o enunciado da F08 e identifica os componentes pedidos.',
+    '55 min · Implementa um componente de cada vez e testa os dados que recebe e os eventos que emite.',
+    '20 min · Compara o resultado com a ficha e verifica se há erros na consola.'
+  ],
+  5: [
+    '15 min · Percorre o M02 e escolhe três conceitos de gamificação.',
+    '30 min · Resume cada conceito por palavras tuas e dá um exemplo da Equilibria, como os XP ou as zonas do mapa.',
+    '15 min · Fecha o módulo e explica como uma dessas mecânicas pode motivar quem joga.'
+  ],
+  6: [
+    'Escolhe uma hora para te deitares antes da meia-noite e prepara o despertador.',
+    'Deixa a mochila pronta e ativa o modo silencioso do telemóvel.',
+    'Baixa a luz e escolhe uma atividade tranquila até à hora de dormir.'
+  ]
+}
+const passos = computed(() => planos[alvo.value?.id] ?? [
+  'Define o que queres conseguir nesta sessão.',
+  'Prepara o material e começa pela parte mais pequena.',
+  'Confere o resultado e anota o próximo passo.'
+])
 </script>
 
 <template>
   <div v-if="jogador.carregado && zona" class="mapa-equilibria">
     <h1>Mapa da Equilibria</h1>
-    <p class="sub">Cada zona é um tipo de atividade. Clica numa zona para ver as missões disponíveis.</p>
+    <p v-if="mapa.nublado" class="sub" role="status">
+      Tens {{ jogador.utilizador.energia }} pontos de Energia. O nevoeiro levanta-se aos 30.
+      <RouterLink to="/">Fazer uma pausa no Início</RouterLink>
+    </p>
+    <p v-else class="sub">Conclui todas as missões de cada zona para desbloqueares a seguinte.</p>
 
-    <div class="grelha">
-      <section class="mapa" aria-label="Zonas do mapa">
+    <div class="grelha" :class="{ final: zona.id === 'auditorio' && !zona.total }">
+      <section class="mapa" :class="{ nublado: mapa.nublado }" aria-label="Zonas do mapa">
         <svg viewBox="0 0 790 630" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M145 170L370 330L602 157M180 510L370 330L578 480" fill="none" stroke="white" stroke-width="28" />
+          <path d="M145 170L602 157L370 330L180 510L578 480" fill="none" stroke="white" stroke-width="28" />
         </svg>
         <button
           v-for="z in zonas" :key="z.id" type="button"
           class="zona" :class="z.id"
           :style="{ left: z.pos.left, top: z.pos.top, '--cor': z.cor }"
           :disabled="z.bloqueada" :aria-pressed="zona.id === z.id"
-          :title="z.aviso || z.nome" aria-controls="detalhes-zona"
+          :title="z.bloqueada ? 'Conclui a zona anterior para desbloquear' : z.nome" aria-controls="detalhes-zona"
           @click="mapa.escolher(z)"
         >
-          <span class="icone"><img :src="icon(z.icone)" alt="" /></span>
+          <span class="icone"><img :src="icon(z.bloqueada ? 'cadeado-claro' : z.concluida ? 'check-claro' : z.id === 'auditorio' ? 'livro-claro' : z.icone)" alt="" /></span>
           <strong>{{ titulos[z.id] }}</strong>
-          <small>{{ z.sub }}{{ z.id === jogador.utilizador.zonaAtual ? " · Estás aqui" : "" }}</small>
+          <small>{{ z.numero }} · {{ z.bloqueada ? 'Bloqueada' : z.concluida ? 'Concluída' : 'Estás aqui' }}</small>
         </button>
       </section>
 
@@ -57,37 +107,55 @@ const sinal = (n) => (n > 0 ? '+' : '−') + Math.abs(n)
         <section class="cartao painel">
           <small class="etiqueta">ZONA SELECIONADA</small>
           <h2>{{ titulos[zona.id] }}</h2>
-          <p v-if="zona.id === 'biblioteca'">Estuda sem distrações.<br />O foco ajuda-te a avançar, mas consome Energia.</p>
+          <p v-if="zona.id === 'auditorio' && !zona.total">Parabéns! Completaste todas as missões e chegaste à época de exames.</p>
+          <p v-else-if="zona.id === 'biblioteca'">Estuda sem distrações.<br />O foco ajuda-te a avançar, mas consome Energia.</p>
           <p v-else>{{ zona.descricao }}</p>
-          <div class="tags">
+          <div v-if="zona.tags" class="tags">
             <span v-for="tag in zona.tags" :key="tag.t" :style="{ color: cores[tag.tipo] }">{{ tag.t }}</span>
           </div>
-          <h3>Missões aqui</h3>
-          <label v-for="m in missoes.porZona(zona.id)" :key="m.id" class="missao" :class="{ feita: m.feita }">
-            <input :disabled="jogador.utilizador.sessoes?.some(s => s.missao === 'api-' + m.id)" :checked="m.feita" @change="missoes.alternarMissao(m.id)" type="checkbox" />
-            <span><strong>{{ m.titulo }}</strong><small>{{ m.categoria }} · {{ m.duracao }}</small></span>
+          <h3 v-if="zona.total">Missões aqui · {{ zona.feitas }} de {{ zona.total }}</h3>
+          <div v-for="m in lista" :key="m.id" class="missao"
+            :class="{ feita: m.feitaNoMapa, selecionada: alvo?.id === m.id }">
+            <input type="checkbox" :aria-label="'Concluir ' + m.titulo"
+              :disabled="missoes.aGuardar || !missoes.podeFazer(m.id, true)"
+              :checked="!!m.feitaNoMapa"
+              @change="selecionada = m.id; missoes.alternarMissao(m.id, true)" />
+            <button type="button" class="escolher" :aria-pressed="alvo?.id === m.id" @click="selecionada = m.id">
+              <strong>{{ m.titulo }}</strong>
+              <small>{{ m.categoria }} · {{ m.duracao }}</small>
+              <small v-if="alvo?.id === m.id" class="indicador">Selecionada para foco</small>
+            </button>
             <span class="pontos">
               <span><img :src="icon('xp-lilas')" alt="" />{{ sinal(m.xp) }} XP</span>
               <span><img :src="icon('energia-laranja')" alt="Energia" />{{ sinal(m.energia) }}</span>
             </span>
-          </label>
-          <button type="button" class="botao" popovertarget="foco">
+          </div>
+          <button v-if="alvo" type="button" class="botao" popovertarget="foco">
             Entrar em foco <img :src="icon('seta-claro')" alt="" />
           </button>
-          <section id="foco" popover class="cartao">
-            <h2>{{ zona.sub }}</h2>
-            <p v-for="m in missoes.porZona(zona.id)" :key="m.id"><strong>{{ m.titulo }}</strong><br />{{ m.categoria }} · {{ m.duracao }}</p>
+          <button v-if="zona.id !== mapa.zonaAtual.id" type="button" class="botao" @click="mapa.escolher(mapa.zonaAtual)">
+            Voltar à zona atual
+          </button>
+          <section v-if="alvo" id="foco" popover class="cartao" aria-labelledby="titulo-foco">
+            <small class="etiqueta">{{ alvo.categoria }} · {{ alvo.duracao }}</small>
+            <h2 id="titulo-foco">{{ alvo.titulo }}</h2>
+            <strong aria-live="polite">{{ passos.filter(p => feitos[alvo.id + ':' + p]).length }} de {{ passos.length }} passos</strong>
+            <label v-for="p in passos" :key="alvo.id + ':' + p" class="passo">
+              <input type="checkbox" v-model="feitos[alvo.id + ':' + p]" />
+              <span>{{ p }}</span>
+            </label>
+            <small>Quando terminares, marca a tarefa no mapa.</small><br />
             <button type="button" class="botao" popovertarget="foco" popovertargetaction="hide">Voltar ao mapa</button>
           </section>
         </section>
+      </aside>
         <div class="lumi">
           <div class="balao">
             <small>Lumi</small>
-            <p>{{ zona.id === 'biblioteca' ? 'O estudo individual exige energia. Faz uma pausa entre tarefas.' : zona.lumi }}</p>
+            <p>{{ zona.id === 'biblioteca' ? 'O estudo individual exige energia. Faz uma pausa entre tarefas.' : zona.lumi || 'Percurso concluído! Agora é tempo de descansar.' }}</p>
           </div>
-          <img :src="img(zona.avatar)" alt="" />
+          <img :src="img(zona.avatar || 'avatar-lumi-celebrar.svg')" alt="" />
         </div>
-      </aside>
     </div>
   </div>
 </template>
@@ -125,6 +193,14 @@ h1 {
   border-radius: 28px;
   background: radial-gradient(ellipse 32% 30% at 85% 85%, #ffffffb0, transparent), #e3f4ed;
 }
+/* O nevoeiro fica no fundo para manter as zonas legíveis e clicáveis. */
+.mapa.nublado {
+  background:
+    radial-gradient(ellipse 52% 28% at 20% 27%, #fff, transparent),
+    radial-gradient(ellipse 70% 30% at 80% 65%, #fffffff2, transparent),
+    linear-gradient(155deg, #c8d6e0, #9fb3c5);
+}
+.nublado svg { opacity: .48; }
 .mapa svg {
   position: absolute;
   width: 100%;
@@ -153,8 +229,6 @@ button {
 }
 .biblioteca { width: 156px; }
 .zona:disabled {
-  width: 146px;
-  min-height: 148px;
   opacity: .68;
   cursor: not-allowed;
 }
@@ -217,10 +291,59 @@ h3 { margin: 18px 0; }
 }
 .botao img { width: 17px; }
 .botao:hover { background: #19563f; }
-#foco { border: none; color: inherit; max-width: 90%; }
+.missao { position: relative; }
+.missao.selecionada { border-color: var(--roxo); box-shadow: 0 0 0 1px var(--roxo); }
+.escolher { text-align: left; padding: 0; border: 0; background: transparent; }
+.escolher::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
+.missao input { position: relative; z-index: 1; cursor: pointer; }
+.escolher small.indicador { color: var(--roxo); font-weight: 800; }
+#foco { border: none; color: inherit; width: min(460px, 92vw); max-height: 85dvh; overflow: auto; margin: auto; }
+#foco h2 { font-size: 24px; margin: 8px 0 16px; }
+#foco .passo { display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: #f3f8f6; border-radius: 12px; margin: 8px 0; cursor: pointer; }
+.passo input { flex: none; width: 19px; height: 19px; margin: 2px 0; accent-color: var(--verde); }
+.passo input:checked + span { text-decoration: line-through; color: #53665e; }
+#foco .botao { margin-top: 16px; }
+.painel > .botao { margin-bottom: 8px; }
 #foco::backdrop { background: #162c3b66; }
 /* Sugestão da Lumi */
-.lumi { display: flex; align-items: end; gap: 18px; margin: 30px 0 0 -43px; }
+.lumi {
+  display: flex;
+  align-items: end;
+  justify-content: flex-end;
+  gap: 12px;
+  align-self: start;
+}
+@media (width > 1080px) {
+  .grelha { grid-template-rows: 710px auto; row-gap: 0; }
+  #detalhes-zona { grid-column: 2; grid-row: 1 / 3; }
+  .mapa {
+    grid-area: 1 / 1;
+    height: 100%;
+  }
+  .auditorio { translate: 0 70px; }
+  .lumi {
+    grid-area: 1 / 1;
+    align-self: end;
+    justify-self: end;
+    position: relative;
+    margin: 0 -48.5px 292px 0;
+    gap: 14px;
+  }
+  .lumi .balao { width: 220px; font-size: 13px; }
+  .grelha .lumi img { width: 74px; height: 90px; }
+
+  .grelha.final { height: 710px; grid-template-rows: max-content 1fr; }
+  .final .mapa { grid-row: 1 / 3; }
+  .final #detalhes-zona { grid-row: 1; }
+  .final .lumi {
+    grid-area: 2 / 2;
+    place-self: start;
+    flex-direction: row-reverse;
+    margin: 16px 0 0 26px;
+    gap: 10px;
+  }
+  .final .balao { width: 218px; border-radius: 19px 19px 19px 0; }
+}
 .balao {
   max-width: 238px;
   padding: 13px 17px;
@@ -236,7 +359,8 @@ h3 { margin: 18px 0; }
 /* Ecrãs pequenos */
 @media (max-width: 1080px) {
   .grelha { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .lumi { margin: 20px 0; justify-content: end; }
+  .lumi { order: 1; }
+  #detalhes-zona { order: 2; }
 }
 @media (max-width: 740px) {
   .mapa-equilibria { margin: 0 -62px 36px; }

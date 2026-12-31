@@ -4,9 +4,9 @@
     "nome": "Afonso",
     "semana": 7,
     "totalSemanas": 13,
-    "energia": 72,
+    "energia": 43,
     "energiaMax": 100,
-    "xp": 320,
+    "xp": 400,
     "desempenhoAcademico": 14,
     "redeSuporte": 60,
     "zonaAtual": "biblioteca",
@@ -57,7 +57,8 @@
       "xp": 10,
       "energia": -10,
       "feita": true,
-      "hoje": true
+      "hoje": true,
+      "feitaNoMapa": true
     },
     {
       "id": "2",
@@ -69,7 +70,8 @@
       "xp": 10,
       "energia": 5,
       "feita": true,
-      "hoje": true
+      "hoje": true,
+      "feitaNoMapa": true
     },
     {
       "id": "3",
@@ -80,8 +82,9 @@
       "zonaId": "biblioteca",
       "xp": 20,
       "energia": -15,
-      "feita": false,
-      "hoje": true
+      "feita": true,
+      "hoje": true,
+      "feitaNoMapa": true
     },
     {
       "id": "4",
@@ -92,8 +95,9 @@
       "zonaId": "sala",
       "xp": 10,
       "energia": -15,
-      "feita": false,
-      "hoje": true
+      "feita": true,
+      "hoje": true,
+      "feitaNoMapa": true
     },
     {
       "id": "5",
@@ -104,8 +108,9 @@
       "zonaId": "biblioteca",
       "xp": 20,
       "energia": -15,
-      "feita": false,
-      "hoje": false
+      "feita": true,
+      "hoje": false,
+      "feitaNoMapa": true
     },
     {
       "id": "6",
@@ -116,8 +121,9 @@
       "zonaId": "residencia",
       "xp": 10,
       "energia": 25,
-      "feita": false,
-      "hoje": false
+      "feita": true,
+      "hoje": false,
+      "feitaNoMapa": true
     }
   ],
   "zonas": [
@@ -280,6 +286,16 @@
       "humor": "normal",
       "stress": 3,
       "sono": 7
+    },
+    {
+      "data": "2026-12-30",
+      "humor": "otimo",
+      "id": "V17j0FEhL1c"
+    },
+    {
+      "data": "2026-12-31",
+      "humor": "esgotado",
+      "id": "iCan1kEkjC8"
     }
   ],
   "badges": [
@@ -309,5 +325,5 @@
       "descricao": "Chegaste ao último nível."
     }
   ],
-  "$schema": "../../node_modules/json-server/schema.json"
+  "$schema": "./node_modules/json-server/schema.json"
 }
