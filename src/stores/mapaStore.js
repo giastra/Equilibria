@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
-import * as api from '@/api/api'
-import { API_BASE_URL } from '@/api/config'
+import conteudo from '@/data/conteudo.json'
 import { useJogadorStore } from './jogadorStore'
 
 export const useMapaStore = defineStore('mapa', {
@@ -25,13 +24,9 @@ export const useMapaStore = defineStore('mapa', {
   },
 
   actions: {
-    // GET /zonas
-    async fetchZonas() {
-      try {
-        this.zonas = await api.get(API_BASE_URL, 'zonas')
-      } catch (error) {
-        console.error(error)
-      }
+    // as zonas são conteúdo fixo (conteudo.json)
+    fetchZonas() {
+      this.zonas = conteudo.zonas
     },
 
     escolher(zona) {

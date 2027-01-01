@@ -1,0 +1,211 @@
+{
+  "niveis": [
+    {
+      "id": "1",
+      "titulo": "Explorador",
+      "xpMin": 0
+    },
+    {
+      "id": "2",
+      "titulo": "Construtor de Hábitos",
+      "xpMin": 200
+    },
+    {
+      "id": "3",
+      "titulo": "Navegador",
+      "xpMin": 500
+    },
+    {
+      "id": "4",
+      "titulo": "Mestre do Equilíbrio",
+      "xpMin": 1000
+    }
+  ],
+  "recompensas": {
+    "id": "1",
+    "tarefa": 10,
+    "sessaoEstudo": 20,
+    "pausa": 10,
+    "registoEmocional": 10
+  },
+  "badges": [
+    {
+      "id": "1",
+      "nome": "Primeiro Passo",
+      "descricao": "Concluíste a tua primeira missão."
+    },
+    {
+      "id": "2",
+      "nome": "Semana Equilibrada",
+      "descricao": "Uma semana com estudo e descanso equilibrados."
+    },
+    {
+      "id": "3",
+      "nome": "Mente em Dia",
+      "descricao": "Fizeste o registo emocional 7 dias seguidos."
+    },
+    {
+      "id": "4",
+      "nome": "Estudante Resiliente",
+      "descricao": "Recuperaste de uma semana com Energia baixa."
+    },
+    {
+      "id": "5",
+      "nome": "Mestre do Equilíbrio",
+      "descricao": "Chegaste ao último nível."
+    }
+  ],
+  "zonas": [
+    {
+      "id": "biblioteca",
+      "nome": "Biblioteca",
+      "sub": "Estudo individual",
+      "icone": "livro-claro",
+      "descricao": "Silêncio e foco. Aqui o estudo individual rende mais, mas gasta mais Energia.",
+      "tags": [
+        {
+          "t": "−20 Energia",
+          "tipo": "energia"
+        },
+        {
+          "t": "+20 XP",
+          "tipo": "xp"
+        },
+        {
+          "t": "+ Desempenho",
+          "tipo": "atributo"
+        }
+      ],
+      "lumi": "A Biblioteca é ótima para estudar sozinho, mas cansa. Vai com Energia!",
+      "avatar": "avatar-lumi.svg",
+      "bloqueada": false
+    },
+    {
+      "id": "sala",
+      "nome": "Sala de grupo",
+      "sub": "Estudo em grupo",
+      "icone": "grupo-claro",
+      "descricao": "Trabalhar com os colegas gasta menos Energia e reforça a tua rede de suporte.",
+      "tags": [
+        {
+          "t": "−15 Energia",
+          "tipo": "energia"
+        },
+        {
+          "t": "+10 XP",
+          "tipo": "xp"
+        },
+        {
+          "t": "+ Rede de suporte",
+          "tipo": "atributo"
+        }
+      ],
+      "lumi": "Em grupo cansa menos, e ainda reforças a tua Rede de suporte.",
+      "avatar": "avatar-lumi.svg",
+      "bloqueada": false
+    },
+    {
+      "id": "bar",
+      "nome": "Bar do campus",
+      "sub": "Amigos e pausas",
+      "icone": "grupo-claro",
+      "descricao": "Uma pausa com amigos recupera Energia e mantém a rede de suporte.",
+      "tags": [
+        {
+          "t": "+5 Energia",
+          "tipo": "energia"
+        },
+        {
+          "t": "+10 XP",
+          "tipo": "xp"
+        },
+        {
+          "t": "+ Rede de suporte",
+          "tipo": "atributo"
+        }
+      ],
+      "lumi": "Uma pausa com amigos também conta. Aproveita para recuperar!",
+      "avatar": "avatar-lumi-calmo.svg",
+      "bloqueada": false
+    },
+    {
+      "id": "residencia",
+      "nome": "Residência",
+      "sub": "Descanso e sono",
+      "icone": "lua-claro",
+      "descricao": "Descansar também é uma missão. Dormir bem ajuda a recuperar Energia.",
+      "tags": [
+        {
+          "t": "+25 Energia",
+          "tipo": "energia"
+        },
+        {
+          "t": "+ Bem-estar",
+          "tipo": "atributo"
+        }
+      ],
+      "lumi": "Dormir bem é das melhores jogadas para amanhã.",
+      "avatar": "avatar-lumi-cansado.svg",
+      "bloqueada": false
+    },
+    {
+      "id": "auditorio",
+      "nome": "Auditório",
+      "sub": "Época de exames",
+      "icone": "cadeado-claro",
+      "bloqueada": true,
+      "nivelDesbloqueio": "Navegador",
+      "aviso": "Desbloqueia no nível Navegador"
+    }
+  ],
+  "atividades": [
+    {
+      "id": "individual",
+      "icone": "livro-verde",
+      "titulo": "Estudo individual",
+      "efeito": "−20 Energia · + Desempenho",
+      "energia": -20
+    },
+    {
+      "id": "grupo",
+      "icone": "grupo-lilas",
+      "titulo": "Estudo em grupo",
+      "efeito": "−15 Energia · + Rede de suporte",
+      "energia": -15
+    },
+    {
+      "id": "descanso",
+      "icone": "lua-laranja",
+      "titulo": "Descanso",
+      "efeito": "+25 Energia · + Bem-estar",
+      "energia": 25
+    }
+  ],
+  "humores": [
+    {
+      "id": "esgotado",
+      "label": "Esgotado",
+      "cara": "(×_×)"
+    },
+    {
+      "id": "baixo",
+      "label": "Em baixo",
+      "cara": "(._.)"
+    },
+    {
+      "id": "normal",
+      "label": "Normal",
+      "cara": "(-_-)"
+    },
+    {
+      "id": "bem",
+      "label": "Bem",
+      "cara": "(^_^)"
+    },
+    {
+      "id": "otimo",
+      "label": "Ótimo",
+      "cara": "(^o^)"
+    }
+  ]
+}

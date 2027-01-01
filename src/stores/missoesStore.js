@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import * as api from '@/api/api'
-import { API_BASE_URL } from '@/api/config'
+import { API_BASE_URL, UTILIZADOR_ID } from '@/api/config'
 import { useJogadorStore } from './jogadorStore'
 
 export const useMissoesStore = defineStore('missoes', {
@@ -28,10 +28,10 @@ export const useMissoesStore = defineStore('missoes', {
   },
 
   actions: {
-    // GET /missoes
+    // GET /missoes?utilizadorId=... (só as missões do utilizador)
     async fetchMissoes() {
       try {
-        this.missoes = await api.get(API_BASE_URL, 'missoes')
+        this.missoes = await api.get(API_BASE_URL, `missoes?utilizadorId=${UTILIZADOR_ID}`)
       } catch (error) {
         console.error(error)
       }

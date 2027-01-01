@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import * as api from '@/api/api'
-import { API_BASE_URL } from '@/api/config'
+import { API_BASE_URL, UTILIZADOR_ID } from '@/api/config'
+import conteudo from '@/data/conteudo.json'
 import { horas } from '@/utils/formatar'
 
 export const useJogadorStore = defineStore('jogador', {
@@ -43,20 +44,20 @@ export const useJogadorStore = defineStore('jogador', {
   },
 
   actions: {
-    // GET /utilizador e /niveis
+    // GET /utilizadores/:id (os níveis são conteúdo fixo, vêm do conteudo.json)
     async fetchUtilizador() {
+      this.niveis = conteudo.niveis
       try {
-        this.utilizador = await api.get(API_BASE_URL, 'utilizador')
-        this.niveis = await api.get(API_BASE_URL, 'niveis')
+        this.utilizador = await api.get(API_BASE_URL, `utilizadores/${UTILIZADOR_ID}`)
       } catch (error) {
         console.error(error)
       }
     },
 
-    // PATCH /utilizador com os campos alterados
+    // PATCH /utilizadores/:id com os campos alterados
     async guardar(alteracoes) {
       try {
-        await api.patch(API_BASE_URL, 'utilizador', alteracoes)
+        await api.patch(API_BASE_URL, `utilizadores/${UTILIZADOR_ID}`, alteracoes)
         Object.assign(this.utilizador, alteracoes)
       } catch (error) {
         console.error(error)

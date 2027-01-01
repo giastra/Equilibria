@@ -1,28 +1,139 @@
 {
-  "user": [
+  "utilizadores": [
     {
-      "id": "0",
-      "name": "Giastra",
-      "email": "giastra@gimail.com",
-      "title": "FMAD - 2º Ano",
+      "id": "1",
+      "nome": "Afonso",
+      "email": "afonso@equilibria.pt",
+      "password": "1234",
+      "avatar": "avatar-lumi.svg",
+      "semana": 7,
+      "totalSemanas": 13,
+      "energia": 72,
+      "energiaMax": 100,
+      "xp": 320,
+      "desempenhoAcademico": 14,
+      "redeSuporte": 60,
+      "sonoMedioMin": 400,
+      "objetivoSonoMin": 480,
+      "zonaAtual": "biblioteca",
       "badges": [
-        {"id": 1, "date": 15},
-        {"id": 4, "date": 15}
-      ] ,
-      "avatar": [],
-      "energy": 100,
-      "xP": 1355,
-      "tasks": [
-        {"id": 1, "name": "Tarefa 1", "description": "Descrição da tarefa 1", "completed": false, "points": 10,"energy": -10, "dateCompleted": null, "dateStart": null, "dateEnd": null},
-        {"id": 2, "name": "Tarefa 2", "description": "Descrição da tarefa 2", "completed": true, "points": 20,"energy": 20, "dateCompleted": null, "dateStart": null, "dateEnd": null}
+        "1"
       ],
-      "days": [
-        {"id": 1, "date": "2024-06-01", "tasksCompleted": 2, "energySpent": 20, "XPgained": 30, "emontion": "happy", "sleepHours": 8},
-        {"id": 2, "date": "2024-06-02", "tasksCompleted": 1, "energySpent": 10, "XPgained": 10, "emontion": "sad", "sleepHours": 6}
-      ],
-      "password": "123456"
+      "noitesSemDormir": 0,
+      "momentosFeitos": [],
+      "storyletsVistas": []
+    },
+    {
+      "id": "2",
+      "nome": "Giastra",
+      "email": "giastra@gimail.com",
+      "password": "123456",
+      "avatar": "avatar-lumi.svg",
+      "semana": 1,
+      "totalSemanas": 13,
+      "energia": 100,
+      "energiaMax": 100,
+      "xp": 0,
+      "desempenhoAcademico": 10,
+      "redeSuporte": 50,
+      "sonoMedioMin": 400,
+      "objetivoSonoMin": 480,
+      "zonaAtual": "biblioteca",
+      "badges": [],
+      "noitesSemDormir": 0,
+      "momentosFeitos": [],
+      "storyletsVistas": []
     }
-
+  ],
+  "missoes": [
+    {
+      "id": "1",
+      "titulo": "Aula de Engenharia de Software",
+      "tipo": "tarefa",
+      "categoria": "Tarefa",
+      "duracao": "2h",
+      "zonaId": "biblioteca",
+      "xp": 10,
+      "energia": -10,
+      "feita": true,
+      "hoje": true,
+      "utilizadorId": 1
+    },
+    {
+      "id": "2",
+      "titulo": "Almoço com o grupo do AMA",
+      "tipo": "social",
+      "categoria": "Rede de suporte",
+      "duracao": "1h",
+      "zonaId": "bar",
+      "xp": 10,
+      "energia": 5,
+      "feita": true,
+      "hoje": true,
+      "utilizadorId": 1
+    },
+    {
+      "id": "3",
+      "titulo": "Rever apontamentos de Bases de Dados",
+      "tipo": "sessaoEstudo",
+      "categoria": "Sessão de estudo",
+      "duracao": "45 min",
+      "zonaId": "biblioteca",
+      "xp": 20,
+      "energia": -15,
+      "feita": false,
+      "hoje": true,
+      "utilizadorId": 1
+    },
+    {
+      "id": "4",
+      "titulo": "Ficha F08 de Vue",
+      "tipo": "tarefa",
+      "categoria": "Tarefa partilhada com a Clara",
+      "duracao": "1h30",
+      "zonaId": "sala",
+      "xp": 10,
+      "energia": -15,
+      "feita": false,
+      "hoje": true,
+      "utilizadorId": 1
+    },
+    {
+      "id": "5",
+      "titulo": "Resumo do M02 de Gamificação",
+      "tipo": "sessaoEstudo",
+      "categoria": "Sessão de estudo",
+      "duracao": "1h",
+      "zonaId": "biblioteca",
+      "xp": 20,
+      "energia": -15,
+      "feita": false,
+      "hoje": false,
+      "utilizadorId": 1
+    },
+    {
+      "id": "6",
+      "titulo": "Dormir antes da meia-noite",
+      "tipo": "descanso",
+      "categoria": "Descanso",
+      "duracao": "8h",
+      "zonaId": "residencia",
+      "xp": 10,
+      "energia": 25,
+      "feita": false,
+      "hoje": false,
+      "utilizadorId": 1
+    }
+  ],
+  "registos": [
+    {
+      "id": "1",
+      "data": "2026-12-22",
+      "humor": "normal",
+      "stress": 3,
+      "sono": 7,
+      "utilizadorId": 1
+    }
   ],
   "$schema": "./node_modules/json-server/schema.json"
 }

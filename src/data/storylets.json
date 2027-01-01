@@ -1,0 +1,80 @@
+{
+  "_notas": {
+    "quando": "Quando o utilizador tenta concluir uma missão que gasta Energia e a energia está abaixo de aviso.energiaMinima, aparece o aviso.",
+    "aviso": "Descansar: a missão não é feita e o utilizador vai descansar (por exemplo, pausa). Ignorar: abre a próxima storylet ainda não vista e, no fim, a missão é concluída na mesma.",
+    "storylets": "Aparecem por ordem (vistas guardadas no utilizador). Resposta certa: recompensa (XP + badge 4 Estudante Resiliente) e respostaCerta. Resposta errada: explicacaoCompleta, sem recompensa.",
+    "badges": "ids do db.json: 4 = Estudante Resiliente"
+  },
+  "aviso": {
+    "energiaMinima": 30,
+    "titulo": "Estás com pouca energia",
+    "lumi": "Estás com pouca energia, descansa. Amanhã rendes mais.",
+    "avatar": "avatar-lumi-cansado.svg",
+    "opcoes": [
+      {
+        "id": "descansar",
+        "texto": "Descansar primeiro"
+      },
+      {
+        "id": "ignorar",
+        "texto": "Ignorar e continuar"
+      }
+    ]
+  },
+  "storylets": [
+    {
+      "id": "S1",
+      "titulo": "A história da Marta",
+      "historia": "A Marta estava no 1.º ano de Engenharia. Na semana da primeira frequência decidiu que dormir era perder tempo: três noites seguidas a estudar até às quatro da manhã. No dia do teste leu a primeira pergunta duas vezes e não percebeu o que lhe pediam. Sabia a matéria, mas não a conseguia ir buscar.",
+      "perguntaTitulo": "O que aconteceu à Marta?",
+      "pergunta": "Durante o sono, o cérebro arruma o que aprendeste ao longo do dia. Sem ele, a memória e a atenção falham, mesmo que tenhas estudado muito. Qual era a melhor opção para a Marta na véspera?",
+      "opcoes": [
+        {
+          "texto": "Estudar até tarde, porque cada hora conta",
+          "certa": false
+        },
+        {
+          "texto": "Rever os pontos principais e dormir pelo menos 7 horas",
+          "certa": true
+        },
+        {
+          "texto": "Aguentar com café e fazer uma noite sem dormir só antes do teste",
+          "certa": false
+        }
+      ],
+      "respostaCerta": "Dormir também é estudar: é durante o sono que a matéria fica. Podes continuar, mas agora sabes o preço do cansaço.",
+      "explicacaoCompleta": "Quando dormes pouco, a atenção e a memória pioram no dia seguinte. Uma hora de estudo com sono rende menos do que uma hora com a cabeça descansada, e o café só disfarça o cansaço. Na véspera de um teste, o mais eficaz é rever o essencial e dormir. Ao longo da semana, a técnica Pomodoro (25 minutos de estudo, 5 de pausa) ajuda-te a estudar sem chegar ao limite.",
+      "recompensa": {
+        "xp": 15,
+        "badge": "4"
+      }
+    },
+    {
+      "id": "S2",
+      "titulo": "A história da Inês",
+      "historia": "A Inês passou o semestre a dizer que sim a tudo: trabalhos, turnos no café, a associação de estudantes. \"Descanso nas férias\", repetia. No segundo exame bloqueou. Saiu da sala a meio e ficou meia hora sentada nas escadas, sem saber o que fazer.",
+      "perguntaTitulo": "O que podia a Inês ter feito?",
+      "pergunta": "O esgotamento não aparece de um dia para o outro: vai-se acumulando, semana após semana. O que teria ajudado mais a Inês?",
+      "opcoes": [
+        {
+          "texto": "Aguentar até ao fim dos exames e descansar só nas férias",
+          "certa": false
+        },
+        {
+          "texto": "Fazer pausas ao longo do semestre e pedir ajuda quando o cansaço não passava",
+          "certa": true
+        },
+        {
+          "texto": "Desistir dos exames desta época",
+          "certa": false
+        }
+      ],
+      "respostaCerta": "Pausas regulares evitam que o cansaço se acumule, e pedir ajuda cedo é sinal de força, não de fraqueza.",
+      "explicacaoCompleta": "Adiar o descanso para as férias costuma sair caro: o cansaço acumulado faz-se sentir quando mais precisas de estar bem. Sinais de alerta: cansaço que não passa depois de dormir, dificuldade em concentrar-te, irritação ou vontade de te isolares. Quando aparecem, ajuda fazer pausas a sério, falar com alguém de confiança e procurar o serviço de apoio psicológico da faculdade.",
+      "recompensa": {
+        "xp": 15,
+        "badge": "4"
+      }
+    }
+  ]
+}
