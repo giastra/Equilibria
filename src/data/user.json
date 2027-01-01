@@ -8,9 +8,9 @@
       "avatar": "avatar-lumi.svg",
       "semana": 7,
       "totalSemanas": 13,
-      "energia": 72,
+      "energia": 77,
       "energiaMax": 100,
-      "xp": 320,
+      "xp": 300,
       "desempenhoAcademico": 14,
       "redeSuporte": 60,
       "sonoMedioMin": 400,
@@ -21,7 +21,13 @@
       ],
       "noitesSemDormir": 0,
       "momentosFeitos": [],
-      "storyletsVistas": []
+      "storyletsVistas": [],
+      "zonasDesbloqueadas": [
+        "residencia",
+        "biblioteca",
+        "bar",
+        "sala"
+      ]
     },
     {
       "id": "2",
@@ -38,11 +44,14 @@
       "redeSuporte": 50,
       "sonoMedioMin": 400,
       "objetivoSonoMin": 480,
-      "zonaAtual": "biblioteca",
+      "zonaAtual": "residencia",
       "badges": [],
       "noitesSemDormir": 0,
       "momentosFeitos": [],
-      "storyletsVistas": []
+      "storyletsVistas": [],
+      "zonasDesbloqueadas": [
+        "residencia"
+      ]
     }
   ],
   "missoes": [
@@ -55,7 +64,7 @@
       "zonaId": "biblioteca",
       "xp": 10,
       "energia": -10,
-      "feita": true,
+      "feita": false,
       "hoje": true,
       "utilizadorId": 1
     },
@@ -68,7 +77,7 @@
       "zonaId": "bar",
       "xp": 10,
       "energia": 5,
-      "feita": true,
+      "feita": false,
       "hoje": true,
       "utilizadorId": 1
     },
@@ -120,6 +129,51 @@
       "zonaId": "residencia",
       "xp": 10,
       "energia": 25,
+      "feita": false,
+      "hoje": false,
+      "utilizadorId": 1
+    },
+    {
+      "id": "7",
+      "titulo": "Entrega do projeto de Gamificação",
+      "tipo": "trabalhoGrupo",
+      "categoria": "Trabalho de grupo",
+      "cadeira": "Gamificação",
+      "data": "2027-01-08",
+      "duracao": "3h",
+      "zonaId": "sala",
+      "xp": 30,
+      "energia": -20,
+      "feita": false,
+      "hoje": false,
+      "utilizadorId": 1
+    },
+    {
+      "id": "8",
+      "titulo": "Frequência de Bases de Dados",
+      "tipo": "avaliacao",
+      "categoria": "Avaliação",
+      "cadeira": "Bases de Dados",
+      "data": "2027-01-12",
+      "duracao": "2h",
+      "zonaId": "sala",
+      "xp": 40,
+      "energia": -25,
+      "feita": false,
+      "hoje": false,
+      "utilizadorId": 1
+    },
+    {
+      "id": "9",
+      "titulo": "Exame de Matemática",
+      "tipo": "avaliacao",
+      "categoria": "Avaliação",
+      "cadeira": "Matemática",
+      "data": "2027-01-26",
+      "duracao": "2h",
+      "zonaId": "sala",
+      "xp": 40,
+      "energia": -25,
       "feita": false,
       "hoje": false,
       "utilizadorId": 1

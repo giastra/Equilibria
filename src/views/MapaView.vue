@@ -39,7 +39,7 @@ const mapa = useMapaStore()
         <small>{{ z.sub }}</small>
       </button>
 
-      <span class="aviso">{{ mapa.zonaBloqueada.aviso }}</span>
+      <span v-if="mapa.zonaBloqueada" class="aviso">{{ mapa.zonaBloqueada.aviso }}</span>
     </section>
 
     <!-- Painel da zona -->

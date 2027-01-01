@@ -1,37 +1,55 @@
 {
   "_notas": {
-    "ideia": "O utilizador usa a app no dia a dia. Quando utilizador.semana chega à semana de um momento (1, 4, 7, 10, 13) e esse momento ainda não foi respondido, aparece o dilema. As semanas do Twine são momentos-chave do semestre.",
-    "efeitos": "Somam aos campos do utilizador no db.json (energia, energiaMax, desempenhoAcademico, redeSuporte, xp) com os mesmos limites do aplicarEfeitos. noitesSemDormir é um campo novo a acrescentar ao utilizador (começa em 0).",
+    "ideia": "Os momentos não estão presos a semanas fixas. Cada utilizador vai criando as suas missões (tarefas, trabalhos de grupo, avaliações) com data e cadeira, e cada momento aparece quando o seu gatilho bate com o calendário desse utilizador. 'semanaReferencia' é só a semana típica de um semestre (serve de guia para a história, não é usada para disparar).",
+    "gatilho": "tipo 'inicio': na primeira vez que o utilizador usa a app. tipo 'antesDe': faltam <= diasAntes dias para a data de uma missão do tipoMissao indicado que ainda não está feita ('qual': 'primeira' = a primeira desse tipo no calendário, 'ultima' = a última, 'qualquer' = a próxima). tipo 'depoisDe': passaram >= diasDepois dias da data de uma missão do tipoMissao ('qual' igual) e ainda há outra desse tipo por fazer (se 'haPendentes' for true). Um momento só aparece uma vez: o id vai para utilizador.momentosFeitos.",
+    "marcadores": "No texto, {cadeira}, {titulo} e {quando} substituem-se pelos dados da missão que disparou o momento. {quando} = 'hoje', 'amanhã' ou o dia da semana ('na sexta').",
+    "missoes": "Para os gatilhos funcionarem, as missões ganham dois campos opcionais: 'data' (AAAA-MM-DD) e 'cadeira'. Tipos usados pelos gatilhos: 'trabalhoGrupo' e 'avaliacao' (frequência ou exame).",
+    "efeitos": "Somam aos campos do utilizador em user.json (energia, energiaMax, desempenhoAcademico, redeSuporte, xp) com os mesmos limites do aplicarEfeitos. noitesSemDormir começa em 0.",
     "condicao": "{campo, op, valor} com op <, <=, >, >=, ==. Condição falsa: a escolha esconde-se, ou aparece bloqueada se tiver textoBloqueada.",
     "passaPeloAviso": "Se true e a energia estiver abaixo de aviso.energiaMinima (storylets.json), antes de aplicar a escolha aparece o aviso e, se o utilizador ignorar, a storylet.",
-    "finais": "No fim do semestre (depois do momento da semana 13): percorre por ordem; ganha o primeiro com algum grupo de condições todo verdadeiro (condicoes vazias = final por defeito).",
-    "badges": "ids do db.json: 1 Primeiro Passo, 2 Semana Equilibrada, 3 Mente em Dia, 4 Estudante Resiliente, 5 Mestre do Equilíbrio",
+    "finais": "No fim do semestre (quando todas as avaliações do utilizador estão feitas e não há nenhum momento pendente): percorre por ordem; ganha o primeiro com algum grupo de condições todo verdadeiro (condicoes vazias = final por defeito).",
+    "badges": "ids dos badges em conteudo.json: 1 Primeiro Passo, 2 Semana Equilibrada, 3 Mente em Dia, 4 Estudante Resiliente, 5 Mestre do Equilíbrio",
     "seDescansar": "Nas escolhas com passaPeloAviso: se no aviso o utilizador escolher Descansar primeiro, aplica-se seDescansar em vez da escolha."
   },
   "momentos": [
     {
       "id": "M01",
-      "semana": 1,
+      "semanaReferencia": 1,
+      "gatilho": {
+        "tipo": "inicio"
+      },
       "titulo": "O semestre começa",
-      "texto": "Recebeste os horários e as datas: trabalho de grupo na semana 4, frequência na semana 7, exames na semana 13. Por agora, tudo parece longe.",
+      "texto": "Começaste a pôr no calendário as tuas aulas, trabalhos e avaliações. Por agora, tudo parece longe.",
       "textosExtra": [],
       "lumi": "Por onde queres começar?",
       "avatar": "avatar-lumi.svg"
     },
     {
       "id": "M04",
-      "semana": 4,
+      "semanaReferencia": 4,
+      "gatilho": {
+        "tipo": "antesDe",
+        "tipoMissao": "trabalhoGrupo",
+        "qual": "qualquer",
+        "diasAntes": 2
+      },
       "titulo": "O trabalho de grupo",
-      "texto": "A entrega é na sexta. Na quarta à noite, o Tomás, teu colega de grupo, manda mensagem: não conseguiu fazer a parte dele e está a ter uma semana difícil.",
+      "texto": "O trabalho de grupo de {cadeira} tem de ser entregue {quando}. Na véspera à noite, o Tomás, teu colega de grupo, manda mensagem: não conseguiu fazer a parte dele e está a ter uma semana difícil.",
       "textosExtra": [],
       "lumi": "O que fazes com o trabalho do Tomás?",
       "avatar": "avatar-lumi.svg"
     },
     {
       "id": "M07",
-      "semana": 7,
+      "semanaReferencia": 7,
+      "gatilho": {
+        "tipo": "antesDe",
+        "tipoMissao": "avaliacao",
+        "qual": "primeira",
+        "diasAntes": 2
+      },
       "titulo": "A primeira frequência",
-      "texto": "A frequência de Programação é na sexta. O Bruno faz anos na quinta e convida-te para jantar.",
+      "texto": "A tua primeira frequência, a de {cadeira}, é {quando}. O Bruno faz anos na véspera e convida-te para jantar.",
       "textosExtra": [
         {
           "condicao": {
@@ -47,9 +65,16 @@
     },
     {
       "id": "M10",
-      "semana": 10,
+      "semanaReferencia": 10,
+      "gatilho": {
+        "tipo": "depoisDe",
+        "tipoMissao": "avaliacao",
+        "qual": "primeira",
+        "diasDepois": 7,
+        "haPendentes": true
+      },
       "titulo": "O semestre pesa",
-      "texto": "Saíram as notas da frequência. Faltam três semanas para os exames e tens matéria atrasada.",
+      "texto": "Saíram as notas de {cadeira}. Ainda tens avaliações pela frente e matéria atrasada.",
       "textosExtra": [
         {
           "condicao": {
@@ -89,9 +114,15 @@
     },
     {
       "id": "M13",
-      "semana": 13,
+      "semanaReferencia": 13,
+      "gatilho": {
+        "tipo": "antesDe",
+        "tipoMissao": "avaliacao",
+        "qual": "ultima",
+        "diasAntes": 1
+      },
       "titulo": "Época de exames",
-      "texto": "Amanhã é o último exame, o de Matemática.",
+      "texto": "A tua última avaliação, a de {cadeira}, é {quando}.",
       "textosExtra": [
         {
           "condicao": {
@@ -195,7 +226,7 @@
         "desempenhoAcademico": 2,
         "xp": 10
       },
-      "consequencia": "Às seis da manhã o trabalho está completo e a nota vai ser boa. Na quinta, arrastas-te pelas aulas, mas parece só uma noite mal dormida.",
+      "consequencia": "Às seis da manhã o trabalho está completo e a nota vai ser boa. No dia seguinte, arrastas-te pelas aulas, mas parece só uma noite mal dormida.",
       "lumi": "A nota vai ser boa... mas uma noite sem dormir deixa marca.",
       "avatar": "avatar-lumi-cansado.svg",
       "badge": null,
@@ -252,7 +283,7 @@
         "redeSuporte": -5,
         "xp": 20
       },
-      "consequencia": "Às três da manhã ainda estás a rever ciclos e funções. Na frequência sabes a matéria, mas a cabeça está lenta. O Bruno manda uma foto do jantar: \"Fizeste falta!\"",
+      "consequencia": "Às três da manhã ainda estás a rever a matéria. Na frequência sabes a matéria, mas a cabeça está lenta. O Bruno manda uma foto do jantar: \"Fizeste falta!\"",
       "lumi": "Sabias a matéria, mas o cansaço atrapalhou.",
       "avatar": "avatar-lumi-cansado.svg",
       "badge": null,
@@ -293,14 +324,14 @@
     {
       "id": "M07_C",
       "momentoId": "M07",
-      "texto": "Ir ao jantar e rever só na sexta de manhã",
+      "texto": "Ir ao jantar e rever só na manhã da frequência",
       "efeitos": {
         "energia": 10,
         "redeSuporte": 15,
         "desempenhoAcademico": -1,
         "xp": 10
       },
-      "consequencia": "A noite é ótima e ris-te como não fazias há semanas. Na sexta de manhã revês à pressa, e a frequência corre-te pior do que querias.",
+      "consequencia": "A noite é ótima e ris-te como não fazias há semanas. Na manhã da frequência revês à pressa, e a frequência corre-te pior do que querias.",
       "lumi": "Foi uma ótima noite. O teste é que pode sofrer.",
       "avatar": "avatar-lumi.svg",
       "badge": null,
@@ -341,7 +372,7 @@
     {
       "id": "M10_B",
       "momentoId": "M10",
-      "texto": "Fazer um plano com pausas para as próximas três semanas",
+      "texto": "Fazer um plano com pausas até às próximas avaliações",
       "efeitos": {
         "energia": 10,
         "desempenhoAcademico": 1,

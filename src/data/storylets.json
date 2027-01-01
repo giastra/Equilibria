@@ -3,7 +3,7 @@
     "quando": "Quando o utilizador tenta concluir uma missão que gasta Energia e a energia está abaixo de aviso.energiaMinima, aparece o aviso.",
     "aviso": "Descansar: a missão não é feita e o utilizador vai descansar (por exemplo, pausa). Ignorar: abre a próxima storylet ainda não vista e, no fim, a missão é concluída na mesma.",
     "storylets": "Aparecem por ordem (vistas guardadas no utilizador). Resposta certa: recompensa (XP + badge 4 Estudante Resiliente) e respostaCerta. Resposta errada: explicacaoCompleta, sem recompensa.",
-    "badges": "ids do db.json: 4 = Estudante Resiliente"
+    "badges": "ids dos badges em conteudo.json: 4 = Estudante Resiliente"
   },
   "aviso": {
     "energiaMinima": 30,

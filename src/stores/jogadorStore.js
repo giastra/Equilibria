@@ -3,6 +3,7 @@ import * as api from '@/api/api'
 import { API_BASE_URL, UTILIZADOR_ID } from '@/api/config'
 import conteudo from '@/data/conteudo.json'
 import { horas } from '@/utils/formatar'
+import { useMapaStore } from './mapaStore'
 
 export const useJogadorStore = defineStore('jogador', {
   state: () => ({
@@ -64,12 +65,41 @@ export const useJogadorStore = defineStore('jogador', {
       }
     },
 
-    // soma XP e Energia (a Energia fica entre 0 e energiaMax)
-    async aplicarEfeitos(xp = 0, energia = 0) {
+    // soma os efeitos aos campos do utilizador e guarda só os que mudaram, dentro dos limites:
+    // energiaMax 10–100, energia 0–energiaMax, desempenho 0–20, rede de suporte 0–100, XP e noites >= 0
+    // ex.: aplicarEfeitos({ xp: 20, energia: -30, energiaMax: -10, noitesSemDormir: 1 })
+    async aplicarEfeitos(efeitos = {}) {
       const u = this.utilizador
-      const novaEnergia = Math.min(u.energiaMax, Math.max(0, u.energia + energia))
-      const novoXp = Math.max(0, u.xp + xp)
-      await this.guardar({ xp: novoXp, energia: novaEnergia })
+      if (!u) return
+      const limitar = (v, min, max) => Math.min(max, Math.max(min, v))
+      const soma = (campo) => (u[campo] ?? 0) + (efeitos[campo] ?? 0)
+
+      const energiaMax = limitar(soma('energiaMax'), 10, 100)
+      const novos = {
+        xp: Math.max(0, soma('xp')),
+        energiaMax,
+        energia: limitar(soma('energia'), 0, energiaMax),
+        desempenhoAcademico: limitar(soma('desempenhoAcademico'), 0, 20),
+        redeSuporte: limitar(soma('redeSuporte'), 0, 100),
+        noitesSemDormir: Math.max(0, soma('noitesSemDormir')),
+      }
+
+      const alteracoes = Object.fromEntries(Object.entries(novos).filter(([campo, v]) => v !== u[campo]))
+      if (Object.keys(alteracoes).length) await this.guardar(alteracoes)
+
+      // Mestre do Equilíbrio ao chegar ao último nível
+      if (!this.proximoTitulo) await this.darBadge('5')
+
+      // zonas que abrem por nível (ex.: Auditório no Navegador)
+      if (alteracoes.xp !== undefined) await useMapaStore().verificarDesbloqueios()
+    },
+
+    // junta um badge (id do conteudo.json) ao utilizador, se ainda não o tiver
+    async darBadge(id) {
+      const u = this.utilizador
+      if (!u || !id || u.badges.includes(id)) return false
+      await this.guardar({ badges: [...u.badges, id] })
+      return true
     },
   },
 })

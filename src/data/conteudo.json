@@ -28,6 +28,50 @@
     "pausa": 10,
     "registoEmocional": 10
   },
+  "tiposMissao": [
+    {
+      "id": "tarefa",
+      "nome": "Tarefa",
+      "zonaId": "sala",
+      "xp": 10,
+      "energia": -10
+    },
+    {
+      "id": "sessaoEstudo",
+      "nome": "Sessão de estudo",
+      "zonaId": "biblioteca",
+      "xp": 20,
+      "energia": -20
+    },
+    {
+      "id": "trabalhoGrupo",
+      "nome": "Trabalho de grupo",
+      "zonaId": "sala",
+      "xp": 30,
+      "energia": -15
+    },
+    {
+      "id": "avaliacao",
+      "nome": "Avaliação",
+      "zonaId": "sala",
+      "xp": 40,
+      "energia": -25
+    },
+    {
+      "id": "social",
+      "nome": "Rede de suporte",
+      "zonaId": "bar",
+      "xp": 10,
+      "energia": 5
+    },
+    {
+      "id": "descanso",
+      "nome": "Descanso",
+      "zonaId": "residencia",
+      "xp": 10,
+      "energia": 25
+    }
+  ],
   "badges": [
     {
       "id": "1",
@@ -78,7 +122,11 @@
       ],
       "lumi": "A Biblioteca é ótima para estudar sozinho, mas cansa. Vai com Energia!",
       "avatar": "avatar-lumi.svg",
-      "bloqueada": false
+      "desbloqueio": {
+        "tipo": "missao"
+      },
+      "aviso": "Cria uma sessão de estudo para desbloquear a Biblioteca",
+      "lumiDesbloqueio": "Desbloqueaste a Biblioteca! Bom sítio para estudar sozinho, mas cansa."
     },
     {
       "id": "sala",
@@ -102,7 +150,11 @@
       ],
       "lumi": "Em grupo cansa menos, e ainda reforças a tua Rede de suporte.",
       "avatar": "avatar-lumi.svg",
-      "bloqueada": false
+      "desbloqueio": {
+        "tipo": "missao"
+      },
+      "aviso": "Cria uma tarefa, um trabalho de grupo ou uma avaliação para desbloquear a Sala de grupo",
+      "lumiDesbloqueio": "Desbloqueaste a Sala de grupo! É aqui que ficam as tuas aulas, trabalhos e avaliações."
     },
     {
       "id": "bar",
@@ -126,7 +178,11 @@
       ],
       "lumi": "Uma pausa com amigos também conta. Aproveita para recuperar!",
       "avatar": "avatar-lumi-calmo.svg",
-      "bloqueada": false
+      "desbloqueio": {
+        "tipo": "missao"
+      },
+      "aviso": "Combina alguma coisa com amigos para desbloquear o Bar do campus",
+      "lumiDesbloqueio": "Desbloqueaste o Bar do campus! Estar com os outros também recarrega."
     },
     {
       "id": "residencia",
@@ -146,16 +202,41 @@
       ],
       "lumi": "Dormir bem é das melhores jogadas para amanhã.",
       "avatar": "avatar-lumi-cansado.svg",
-      "bloqueada": false
+      "desbloqueio": {
+        "tipo": "inicio"
+      },
+      "aviso": null,
+      "lumiDesbloqueio": null
     },
     {
       "id": "auditorio",
       "nome": "Auditório",
       "sub": "Época de exames",
-      "icone": "cadeado-claro",
-      "bloqueada": true,
-      "nivelDesbloqueio": "Navegador",
-      "aviso": "Desbloqueia no nível Navegador"
+      "icone": "missoes-claro",
+      "iconeBloqueada": "cadeado-claro",
+      "descricao": "O espaço da época de exames: revisões em grupo e simulações de exame. Rende muito, mas só quando já tens hábitos de estudo.",
+      "tags": [
+        {
+          "t": "−20 Energia",
+          "tipo": "energia"
+        },
+        {
+          "t": "+30 XP",
+          "tipo": "xp"
+        },
+        {
+          "t": "+ Desempenho",
+          "tipo": "atributo"
+        }
+      ],
+      "lumi": "Desbloqueaste o Auditório! Aqui preparas os exames a sério. Não te esqueças de descansar antes.",
+      "avatar": "avatar-lumi-celebrar.svg",
+      "desbloqueio": {
+        "tipo": "nivel",
+        "nivel": "Navegador"
+      },
+      "aviso": "Desbloqueia no nível Navegador",
+      "lumiDesbloqueio": "Desbloqueaste o Auditório! Aqui preparas os exames a sério."
     }
   ],
   "atividades": [
