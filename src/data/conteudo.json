@@ -121,12 +121,7 @@
         }
       ],
       "lumi": "A Biblioteca é ótima para estudar sozinho, mas cansa. Vai com Energia!",
-      "avatar": "avatar-lumi.svg",
-      "desbloqueio": {
-        "tipo": "missao"
-      },
-      "aviso": "Cria uma sessão de estudo para desbloquear a Biblioteca",
-      "lumiDesbloqueio": "Desbloqueaste a Biblioteca! Bom sítio para estudar sozinho, mas cansa."
+      "avatar": "avatar-lumi.svg"
     },
     {
       "id": "sala",
@@ -149,12 +144,7 @@
         }
       ],
       "lumi": "Em grupo cansa menos, e ainda reforças a tua Rede de suporte.",
-      "avatar": "avatar-lumi.svg",
-      "desbloqueio": {
-        "tipo": "missao"
-      },
-      "aviso": "Cria uma tarefa, um trabalho de grupo ou uma avaliação para desbloquear a Sala de grupo",
-      "lumiDesbloqueio": "Desbloqueaste a Sala de grupo! É aqui que ficam as tuas aulas, trabalhos e avaliações."
+      "avatar": "avatar-lumi.svg"
     },
     {
       "id": "bar",
@@ -177,12 +167,7 @@
         }
       ],
       "lumi": "Uma pausa com amigos também conta. Aproveita para recuperar!",
-      "avatar": "avatar-lumi-calmo.svg",
-      "desbloqueio": {
-        "tipo": "missao"
-      },
-      "aviso": "Combina alguma coisa com amigos para desbloquear o Bar do campus",
-      "lumiDesbloqueio": "Desbloqueaste o Bar do campus! Estar com os outros também recarrega."
+      "avatar": "avatar-lumi-calmo.svg"
     },
     {
       "id": "residencia",
@@ -201,19 +186,13 @@
         }
       ],
       "lumi": "Dormir bem é das melhores jogadas para amanhã.",
-      "avatar": "avatar-lumi-cansado.svg",
-      "desbloqueio": {
-        "tipo": "inicio"
-      },
-      "aviso": null,
-      "lumiDesbloqueio": null
+      "avatar": "avatar-lumi-cansado.svg"
     },
     {
       "id": "auditorio",
       "nome": "Auditório",
       "sub": "Época de exames",
       "icone": "missoes-claro",
-      "iconeBloqueada": "cadeado-claro",
       "descricao": "O espaço da época de exames: revisões em grupo e simulações de exame. Rende muito, mas só quando já tens hábitos de estudo.",
       "tags": [
         {
@@ -230,13 +209,7 @@
         }
       ],
       "lumi": "Desbloqueaste o Auditório! Aqui preparas os exames a sério. Não te esqueças de descansar antes.",
-      "avatar": "avatar-lumi-celebrar.svg",
-      "desbloqueio": {
-        "tipo": "nivel",
-        "nivel": "Navegador"
-      },
-      "aviso": "Desbloqueia no nível Navegador",
-      "lumiDesbloqueio": "Desbloqueaste o Auditório! Aqui preparas os exames a sério."
+      "avatar": "avatar-lumi-celebrar.svg"
     }
   ],
   "atividades": [

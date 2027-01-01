@@ -3,7 +3,6 @@ import * as api from '@/api/api'
 import { API_BASE_URL, UTILIZADOR_ID } from '@/api/config'
 import conteudo from '@/data/conteudo.json'
 import { horas } from '@/utils/formatar'
-import { useMapaStore } from './mapaStore'
 
 export const useJogadorStore = defineStore('jogador', {
   state: () => ({
@@ -89,9 +88,6 @@ export const useJogadorStore = defineStore('jogador', {
 
       // Mestre do Equilíbrio ao chegar ao último nível
       if (!this.proximoTitulo) await this.darBadge('5')
-
-      // zonas que abrem por nível (ex.: Auditório no Navegador)
-      if (alteracoes.xp !== undefined) await useMapaStore().verificarDesbloqueios()
     },
 
     // junta um badge (id do conteudo.json) ao utilizador, se ainda não o tiver

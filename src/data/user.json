@@ -21,13 +21,7 @@
       ],
       "noitesSemDormir": 0,
       "momentosFeitos": [],
-      "storyletsVistas": [],
-      "zonasDesbloqueadas": [
-        "residencia",
-        "biblioteca",
-        "bar",
-        "sala"
-      ]
+      "storyletsVistas": []
     },
     {
       "id": "2",
@@ -44,14 +38,11 @@
       "redeSuporte": 50,
       "sonoMedioMin": 400,
       "objetivoSonoMin": 480,
-      "zonaAtual": "residencia",
+      "zonaAtual": "biblioteca",
       "badges": [],
       "noitesSemDormir": 0,
       "momentosFeitos": [],
-      "storyletsVistas": [],
-      "zonasDesbloqueadas": [
-        "residencia"
-      ]
+      "storyletsVistas": []
     }
   ],
   "missoes": [
