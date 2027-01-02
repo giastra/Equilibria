@@ -8,9 +8,9 @@
       "avatar": "avatar-lumi.svg",
       "semana": 7,
       "totalSemanas": 13,
-      "energia": 77,
+      "energia": 67,
       "energiaMax": 100,
-      "xp": 300,
+      "xp": 310,
       "desempenhoAcademico": 14,
       "redeSuporte": 60,
       "sonoMedioMin": 400,
@@ -55,9 +55,10 @@
       "zonaId": "biblioteca",
       "xp": 10,
       "energia": -10,
-      "feita": false,
+      "feita": true,
       "hoje": true,
-      "utilizadorId": 1
+      "utilizadorId": 1,
+      "feitaNoMapa": true
     },
     {
       "id": "2",
