@@ -54,5 +54,26 @@ export const useMissoesStore = defineStore('missoes', {
         console.error(error)
       }
     },
+
+    // POST /missoes: cria uma missão nova, por fazer e para hoje
+    async criarMissao({ titulo, tipo, categoria, duracao, zonaId, xp, energia }) {
+      try {
+        const nova = await api.post(API_BASE_URL, 'missoes', {
+          titulo,
+          tipo,
+          categoria,
+          duracao,
+          zonaId,
+          xp,
+          energia,
+          feita: false,
+          hoje: true,
+        })
+        this.missoes.push(nova)
+        return nova
+      } catch (error) {
+        console.error(error)
+      }
+    },
   },
 })
