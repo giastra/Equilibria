@@ -3,7 +3,7 @@ import { ref, computed, onUnmounted } from 'vue'
 import { icon } from '../utils/assets'
 import { useJogadorStore } from '../stores/jogadorStore'
 import { useMissoesStore } from '../stores/missoesStore'
-import { API_BASE_URL } from '../api/config'
+import { API_BASE_URL, UTILIZADOR_ID } from '../api/config'
 import { get, patch } from '../api/api'
 
 defineOptions({ name: 'PainelSessoes' })
@@ -299,7 +299,7 @@ async function concluir() {
   }
 
   try {
-    const rota = 'utilizador'
+    const rota = `utilizadores/${UTILIZADOR_ID}`
 
     /* Obtém os dados atualizados do utilizador */
     let dados = await get(base, rota)

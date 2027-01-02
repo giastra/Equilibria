@@ -1,22 +1,4 @@
 {
-  "utilizador": {
-    "id": "1",
-    "nome": "Afonso",
-    "semana": 7,
-    "totalSemanas": 13,
-    "energia": 43,
-    "energiaMax": 100,
-    "xp": 400,
-    "desempenhoAcademico": 14,
-    "redeSuporte": 60,
-    "zonaAtual": "biblioteca",
-    "avatar": "avatar-lumi.svg",
-    "badges": [
-      "1"
-    ],
-    "sonoMedioMin": 400,
-    "objetivoSonoMin": 480
-  },
   "niveis": [
     {
       "id": "1",
@@ -46,84 +28,75 @@
     "pausa": 10,
     "registoEmocional": 10
   },
-  "missoes": [
+  "tiposMissao": [
+    {
+      "id": "tarefa",
+      "nome": "Tarefa",
+      "zonaId": "sala",
+      "xp": 10,
+      "energia": -10
+    },
+    {
+      "id": "sessaoEstudo",
+      "nome": "Sessão de estudo",
+      "zonaId": "biblioteca",
+      "xp": 20,
+      "energia": -20
+    },
+    {
+      "id": "trabalhoGrupo",
+      "nome": "Trabalho de grupo",
+      "zonaId": "sala",
+      "xp": 30,
+      "energia": -15
+    },
+    {
+      "id": "avaliacao",
+      "nome": "Avaliação",
+      "zonaId": "sala",
+      "xp": 40,
+      "energia": -25
+    },
+    {
+      "id": "social",
+      "nome": "Rede de suporte",
+      "zonaId": "bar",
+      "xp": 10,
+      "energia": 5
+    },
+    {
+      "id": "descanso",
+      "nome": "Descanso",
+      "zonaId": "residencia",
+      "xp": 10,
+      "energia": 25
+    }
+  ],
+  "badges": [
     {
       "id": "1",
-      "titulo": "Aula de Engenharia de Software",
-      "tipo": "tarefa",
-      "categoria": "Tarefa",
-      "duracao": "2h",
-      "zonaId": "biblioteca",
-      "xp": 10,
-      "energia": -10,
-      "feita": true,
-      "hoje": true,
-      "feitaNoMapa": true
+      "nome": "Primeiro Passo",
+      "descricao": "Concluíste a tua primeira missão."
     },
     {
       "id": "2",
-      "titulo": "Almoço com o grupo do AMA",
-      "tipo": "social",
-      "categoria": "Rede de suporte",
-      "duracao": "1h",
-      "zonaId": "bar",
-      "xp": 10,
-      "energia": 5,
-      "feita": true,
-      "hoje": true,
-      "feitaNoMapa": true
+      "nome": "Semana Equilibrada",
+      "descricao": "Uma semana com estudo e descanso equilibrados."
     },
     {
       "id": "3",
-      "titulo": "Rever apontamentos de Bases de Dados",
-      "tipo": "sessaoEstudo",
-      "categoria": "Sessão de estudo",
-      "duracao": "45 min",
-      "zonaId": "biblioteca",
-      "xp": 20,
-      "energia": -15,
-      "feita": true,
-      "hoje": true,
-      "feitaNoMapa": true
+      "nome": "Mente em Dia",
+      "descricao": "Fizeste o registo emocional 7 dias seguidos."
     },
     {
       "id": "4",
-      "titulo": "Ficha F08 de Vue",
-      "tipo": "tarefa",
-      "categoria": "Tarefa partilhada com a Clara",
-      "duracao": "1h30",
-      "zonaId": "sala",
-      "xp": 10,
-      "energia": -15,
-      "feita": true,
-      "hoje": true,
-      "feitaNoMapa": true
+      "nome": "Estudante Resiliente",
+      "descricao": "Recuperaste de uma semana com Energia baixa."
     },
     {
       "id": "5",
-      "titulo": "Resumo do M02 de Gamificação",
-      "tipo": "sessaoEstudo",
-      "categoria": "Sessão de estudo",
-      "duracao": "1h",
-      "zonaId": "biblioteca",
-      "xp": 20,
-      "energia": -15,
-      "feita": true,
-      "hoje": false,
-      "feitaNoMapa": true
-    },
-    {
-      "id": "6",
-      "titulo": "Dormir antes da meia-noite",
-      "tipo": "descanso",
-      "categoria": "Descanso",
-      "duracao": "8h",
-      "zonaId": "residencia",
-      "xp": 10,
-      "energia": 25,
-      "feita": true,
-      "hoje": false,
-      "feitaNoMapa": true
+      "nome": "Mestre do Equilíbrio",
+      "descricao": "Chegaste ao último nível."
     }
   ],
   "zonas": [
@@ -148,8 +121,7 @@
         }
       ],
       "lumi": "A Biblioteca é ótima para estudar sozinho, mas cansa. Vai com Energia!",
-      "avatar": "avatar-lumi.svg",
-      "bloqueada": false
+      "avatar": "avatar-lumi.svg"
     },
     {
       "id": "sala",
@@ -172,8 +144,7 @@
         }
       ],
       "lumi": "Em grupo cansa menos, e ainda reforças a tua Rede de suporte.",
-      "avatar": "avatar-lumi.svg",
-      "bloqueada": false
+      "avatar": "avatar-lumi.svg"
     },
     {
       "id": "bar",
@@ -196,8 +167,7 @@
         }
       ],
       "lumi": "Uma pausa com amigos também conta. Aproveita para recuperar!",
-      "avatar": "avatar-lumi-calmo.svg",
-      "bloqueada": false
+      "avatar": "avatar-lumi-calmo.svg"
     },
     {
       "id": "residencia",
@@ -216,17 +186,30 @@
         }
       ],
       "lumi": "Dormir bem é das melhores jogadas para amanhã.",
-      "avatar": "avatar-lumi-cansado.svg",
-      "bloqueada": false
+      "avatar": "avatar-lumi-cansado.svg"
     },
     {
       "id": "auditorio",
       "nome": "Auditório",
       "sub": "Época de exames",
-      "icone": "cadeado-claro",
-      "bloqueada": true,
-      "nivelDesbloqueio": "Navegador",
-      "aviso": "Desbloqueia no nível Navegador"
+      "icone": "missoes-claro",
+      "descricao": "O espaço da época de exames: revisões em grupo e simulações de exame. Rende muito, mas só quando já tens hábitos de estudo.",
+      "tags": [
+        {
+          "t": "−20 Energia",
+          "tipo": "energia"
+        },
+        {
+          "t": "+30 XP",
+          "tipo": "xp"
+        },
+        {
+          "t": "+ Desempenho",
+          "tipo": "atributo"
+        }
+      ],
+      "lumi": "Desbloqueaste o Auditório! Aqui preparas os exames a sério. Não te esqueças de descansar antes.",
+      "avatar": "avatar-lumi-celebrar.svg"
     }
   ],
   "atividades": [
@@ -278,52 +261,5 @@
       "label": "Ótimo",
       "cara": "(^o^)"
     }
-  ],
-  "registos": [
-    {
-      "id": "1",
-      "data": "2026-12-22",
-      "humor": "normal",
-      "stress": 3,
-      "sono": 7
-    },
-    {
-      "data": "2026-12-30",
-      "humor": "otimo",
-      "id": "V17j0FEhL1c"
-    },
-    {
-      "data": "2026-12-31",
-      "humor": "esgotado",
-      "id": "iCan1kEkjC8"
-    }
-  ],
-  "badges": [
-    {
-      "id": "1",
-      "nome": "Primeiro Passo",
-      "descricao": "Concluíste a tua primeira missão."
-    },
-    {
-      "id": "2",
-      "nome": "Semana Equilibrada",
-      "descricao": "Uma semana com estudo e descanso equilibrados."
-    },
-    {
-      "id": "3",
-      "nome": "Mente em Dia",
-      "descricao": "Fizeste o registo emocional 7 dias seguidos."
-    },
-    {
-      "id": "4",
-      "nome": "Estudante Resiliente",
-      "descricao": "Recuperaste de uma semana com Energia baixa."
-    },
-    {
-      "id": "5",
-      "nome": "Mestre do Equilíbrio",
-      "descricao": "Chegaste ao último nível."
-    }
-  ],
-  "$schema": "./node_modules/json-server/schema.json"
+  ]
 }

@@ -468,7 +468,7 @@ async function terminarPausa() {
   if (fasePausa.value !== 'ativa' && fasePausa.value !== 'erro') return
   fasePausa.value = 'guardar'
   const antes = energia.value
-  await jogador.aplicarEfeitos(10, 25)
+  await jogador.aplicarEfeitos({ xp: 10, energia: 25 })
   // O jogador pode recuperar Energia suficiente para sair do modo nublado.
   // Mostramos o resultado antes de deixar o diálogo fechar.
   fasePausa.value = energia.value > antes ? 'fim' : 'erro'

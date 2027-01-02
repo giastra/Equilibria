@@ -1,0 +1,594 @@
+{
+  "_notas": {
+    "ideia": "Os momentos não estão presos a semanas fixas. Cada utilizador vai criando as suas missões (tarefas, trabalhos de grupo, avaliações) com data e cadeira, e cada momento aparece quando o seu gatilho bate com o calendário desse utilizador. 'semanaReferencia' é só a semana típica de um semestre (serve de guia para a história, não é usada para disparar).",
+    "gatilho": "tipo 'inicio': na primeira vez que o utilizador usa a app. tipo 'antesDe': faltam <= diasAntes dias para a data de uma missão do tipoMissao indicado que ainda não está feita ('qual': 'primeira' = a primeira desse tipo no calendário, 'ultima' = a última, 'qualquer' = a próxima). tipo 'depoisDe': passaram >= diasDepois dias da data de uma missão do tipoMissao ('qual' igual) e ainda há outra desse tipo por fazer (se 'haPendentes' for true). Um momento só aparece uma vez: o id vai para utilizador.momentosFeitos.",
+    "marcadores": "No texto, {cadeira}, {titulo} e {quando} substituem-se pelos dados da missão que disparou o momento. {quando} = 'hoje', 'amanhã' ou o dia da semana ('na sexta').",
+    "missoes": "Para os gatilhos funcionarem, as missões ganham dois campos opcionais: 'data' (AAAA-MM-DD) e 'cadeira'. Tipos usados pelos gatilhos: 'trabalhoGrupo' e 'avaliacao' (frequência ou exame).",
+    "efeitos": "Somam aos campos do utilizador em user.json (energia, energiaMax, desempenhoAcademico, redeSuporte, xp) com os mesmos limites do aplicarEfeitos. noitesSemDormir começa em 0.",
+    "condicao": "{campo, op, valor} com op <, <=, >, >=, ==. Condição falsa: a escolha esconde-se, ou aparece bloqueada se tiver textoBloqueada.",
+    "passaPeloAviso": "Se true e a energia estiver abaixo de aviso.energiaMinima (storylets.json), antes de aplicar a escolha aparece o aviso e, se o utilizador ignorar, a storylet.",
+    "finais": "No fim do semestre (quando todas as avaliações do utilizador estão feitas e não há nenhum momento pendente): percorre por ordem; ganha o primeiro com algum grupo de condições todo verdadeiro (condicoes vazias = final por defeito).",
+    "badges": "ids dos badges em conteudo.json: 1 Primeiro Passo, 2 Semana Equilibrada, 3 Mente em Dia, 4 Estudante Resiliente, 5 Mestre do Equilíbrio",
+    "seDescansar": "Nas escolhas com passaPeloAviso: se no aviso o utilizador escolher Descansar primeiro, aplica-se seDescansar em vez da escolha."
+  },
+  "momentos": [
+    {
+      "id": "M01",
+      "semanaReferencia": 1,
+      "gatilho": {
+        "tipo": "inicio"
+      },
+      "titulo": "O semestre começa",
+      "texto": "Começaste a pôr no calendário as tuas aulas, trabalhos e avaliações. Por agora, tudo parece longe.",
+      "textosExtra": [],
+      "lumi": "Por onde queres começar?",
+      "avatar": "avatar-lumi.svg"
+    },
+    {
+      "id": "M04",
+      "semanaReferencia": 4,
+      "gatilho": {
+        "tipo": "antesDe",
+        "tipoMissao": "trabalhoGrupo",
+        "qual": "qualquer",
+        "diasAntes": 2
+      },
+      "titulo": "O trabalho de grupo",
+      "texto": "O trabalho de grupo de {cadeira} tem de ser entregue {quando}. Na véspera à noite, o Tomás, teu colega de grupo, manda mensagem: não conseguiu fazer a parte dele e está a ter uma semana difícil.",
+      "textosExtra": [],
+      "lumi": "O que fazes com o trabalho do Tomás?",
+      "avatar": "avatar-lumi.svg"
+    },
+    {
+      "id": "M07",
+      "semanaReferencia": 7,
+      "gatilho": {
+        "tipo": "antesDe",
+        "tipoMissao": "avaliacao",
+        "qual": "primeira",
+        "diasAntes": 2
+      },
+      "titulo": "A primeira frequência",
+      "texto": "A tua primeira frequência, a de {cadeira}, é {quando}. O Bruno faz anos na véspera e convida-te para jantar.",
+      "textosExtra": [
+        {
+          "condicao": {
+            "campo": "noitesSemDormir",
+            "op": ">",
+            "valor": 0
+          },
+          "texto": "Andas com mais sono do que esperavas para esta altura do semestre."
+        }
+      ],
+      "lumi": "Estudar, festejar ou as duas coisas?",
+      "avatar": "avatar-lumi.svg"
+    },
+    {
+      "id": "M10",
+      "semanaReferencia": 10,
+      "gatilho": {
+        "tipo": "depoisDe",
+        "tipoMissao": "avaliacao",
+        "qual": "primeira",
+        "diasDepois": 7,
+        "haPendentes": true
+      },
+      "titulo": "O semestre pesa",
+      "texto": "Saíram as notas de {cadeira}. Ainda tens avaliações pela frente e matéria atrasada.",
+      "textosExtra": [
+        {
+          "condicao": {
+            "campo": "energia",
+            "op": "<",
+            "valor": 30
+          },
+          "texto": "Há nevoeiro no mapa. As tarefas parecem maiores do que são."
+        },
+        {
+          "condicao": {
+            "campo": "desempenhoAcademico",
+            "op": ">=",
+            "valor": 13
+          },
+          "texto": "A frequência correu-te bem!"
+        },
+        {
+          "condicao": {
+            "campo": "desempenhoAcademico",
+            "op": "<",
+            "valor": 10
+          },
+          "texto": "A frequência não correu como querias."
+        },
+        {
+          "condicao": {
+            "campo": "noitesSemDormir",
+            "op": ">",
+            "valor": 0
+          },
+          "texto": "Lumi: \"Já reparaste? Mesmo depois de descansar, a tua Energia já não chega ao máximo de antes.\""
+        }
+      ],
+      "lumi": "Como vais pôr a matéria em dia?",
+      "avatar": "avatar-lumi.svg"
+    },
+    {
+      "id": "M13",
+      "semanaReferencia": 13,
+      "gatilho": {
+        "tipo": "antesDe",
+        "tipoMissao": "avaliacao",
+        "qual": "ultima",
+        "diasAntes": 1
+      },
+      "titulo": "Época de exames",
+      "texto": "A tua última avaliação, a de {cadeira}, é {quando}.",
+      "textosExtra": [
+        {
+          "condicao": {
+            "campo": "noitesSemDormir",
+            "op": ">=",
+            "valor": 2
+          },
+          "texto": "As noites sem dormir cobram agora o preço: a tua Energia máxima desceu e descansar já não chega para recuperares tudo."
+        },
+        {
+          "condicao": {
+            "campo": "noitesSemDormir",
+            "op": "==",
+            "valor": 1
+          },
+          "texto": "Aquela noite sem dormir ainda se nota na tua Energia máxima."
+        },
+        {
+          "condicao": {
+            "campo": "noitesSemDormir",
+            "op": "==",
+            "valor": 0
+          },
+          "texto": "Chegas à época de exames com a Energia inteira para gastar."
+        },
+        {
+          "condicao": {
+            "campo": "redeSuporte",
+            "op": ">=",
+            "valor": 60
+          },
+          "texto": "O Bruno e o Tomás convidam-te para uma revisão em grupo."
+        }
+      ],
+      "lumi": "Última reta. Como te preparas?",
+      "avatar": "avatar-lumi.svg"
+    }
+  ],
+  "escolhas": [
+    {
+      "id": "M01_A",
+      "momentoId": "M01",
+      "texto": "Organizar a semana no calendário",
+      "efeitos": {
+        "xp": 15,
+        "desempenhoAcademico": 1,
+        "energia": -5
+      },
+      "consequencia": "Marcas as datas, divides o trabalho de grupo em etapas e reservas duas tardes por semana para estudar.",
+      "lumi": "Boa! Ver tudo num sítio só tira peso de cima.",
+      "avatar": "avatar-lumi-celebrar.svg",
+      "badge": "1",
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": false,
+      "seDescansar": null
+    },
+    {
+      "id": "M01_B",
+      "momentoId": "M01",
+      "texto": "Ir ao convívio de receção aos caloiros",
+      "efeitos": {
+        "redeSuporte": 15,
+        "energia": -10,
+        "xp": 10
+      },
+      "consequencia": "Conheces o Bruno, que mora perto de ti e tem o mesmo horário. Combinam estudar juntos de vez em quando. Ainda não abriste o calendário, mas ganhaste um amigo.",
+      "lumi": "Fazer amigos cedo vai ajudar-te mais à frente.",
+      "avatar": "avatar-lumi.svg",
+      "badge": null,
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": false,
+      "seDescansar": null
+    },
+    {
+      "id": "M01_C",
+      "momentoId": "M01",
+      "texto": "Deixar para depois: ainda há tempo",
+      "efeitos": {
+        "energia": 10,
+        "desempenhoAcademico": -1
+      },
+      "consequencia": "Aproveitas para descansar e conhecer a cidade. Sabe bem, mas as datas continuam lá, à tua espera.",
+      "lumi": "Descansar sabe bem, mas as datas não desaparecem.",
+      "avatar": "avatar-lumi-calmo.svg",
+      "badge": null,
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": false,
+      "seDescansar": null
+    },
+    {
+      "id": "M04_A",
+      "momentoId": "M04",
+      "texto": "Fazer a parte dele numa noite sem dormir",
+      "efeitos": {
+        "energia": -30,
+        "energiaMax": -15,
+        "noitesSemDormir": 1,
+        "desempenhoAcademico": 2,
+        "xp": 10
+      },
+      "consequencia": "Às seis da manhã o trabalho está completo e a nota vai ser boa. No dia seguinte, arrastas-te pelas aulas, mas parece só uma noite mal dormida.",
+      "lumi": "A nota vai ser boa... mas uma noite sem dormir deixa marca.",
+      "avatar": "avatar-lumi-cansado.svg",
+      "badge": null,
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": false,
+      "seDescansar": null
+    },
+    {
+      "id": "M04_B",
+      "momentoId": "M04",
+      "texto": "Marcar uma sessão em grupo para dividirem o que falta",
+      "efeitos": {
+        "energia": -15,
+        "redeSuporte": 15,
+        "desempenhoAcademico": 1,
+        "xp": 20
+      },
+      "consequencia": "Juntam-se na biblioteca. O Tomás explica o que se passa e, todos juntos, acabam antes da meia-noite. \"Fico a dever-te uma\", diz ele à saída.",
+      "lumi": "Dividir o esforço cansa menos e aproxima o grupo.",
+      "avatar": "avatar-lumi-celebrar.svg",
+      "badge": null,
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": false,
+      "seDescansar": null
+    },
+    {
+      "id": "M04_C",
+      "momentoId": "M04",
+      "texto": "Entregar só a tua parte e avisar o docente",
+      "efeitos": {
+        "desempenhoAcademico": -1,
+        "redeSuporte": -10
+      },
+      "consequencia": "Entregas o que é teu, a horas. O trabalho fica incompleto e a nota do grupo desce. O Tomás deixa de responder no grupo durante uns dias.",
+      "lumi": "Protegeste a tua Energia, mas o grupo ressentiu-se.",
+      "avatar": "avatar-lumi.svg",
+      "badge": null,
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": false,
+      "seDescansar": null
+    },
+    {
+      "id": "M07_A",
+      "momentoId": "M07",
+      "texto": "Estudar sozinho até de madrugada",
+      "efeitos": {
+        "energia": -30,
+        "energiaMax": -10,
+        "noitesSemDormir": 1,
+        "desempenhoAcademico": 2,
+        "redeSuporte": -5,
+        "xp": 20
+      },
+      "consequencia": "Às três da manhã ainda estás a rever a matéria. Na frequência sabes a matéria, mas a cabeça está lenta. O Bruno manda uma foto do jantar: \"Fizeste falta!\"",
+      "lumi": "Sabias a matéria, mas o cansaço atrapalhou.",
+      "avatar": "avatar-lumi-cansado.svg",
+      "badge": null,
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": true,
+      "seDescansar": {
+        "efeitos": {
+          "energia": 20,
+          "desempenhoAcademico": 1,
+          "xp": 10
+        },
+        "consequencia": "Fechas os apontamentos e vais dormir cedo. De manhã revês os resumos com a cabeça fresca. Não sabes tudo, mas na frequência consegues pensar com calma.",
+        "lumi": "Ouvir o cansaço também é estudar.",
+        "badge": "3",
+        "avatar": "avatar-lumi-calmo.svg"
+      }
+    },
+    {
+      "id": "M07_B",
+      "momentoId": "M07",
+      "texto": "Estudar em grupo à tarde e ir ao jantar",
+      "efeitos": {
+        "energia": -15,
+        "desempenhoAcademico": 2,
+        "redeSuporte": 10,
+        "xp": 20
+      },
+      "consequencia": "A sessão com o Tomás e o Bruno corre bem: explicam a matéria uns aos outros. Depois vão jantar e voltas cedo para casa.",
+      "lumi": "Estudo e descanso na mesma semana: é isto!",
+      "avatar": "avatar-lumi-celebrar.svg",
+      "badge": "2",
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": false,
+      "seDescansar": null
+    },
+    {
+      "id": "M07_C",
+      "momentoId": "M07",
+      "texto": "Ir ao jantar e rever só na manhã da frequência",
+      "efeitos": {
+        "energia": 10,
+        "redeSuporte": 15,
+        "desempenhoAcademico": -1,
+        "xp": 10
+      },
+      "consequencia": "A noite é ótima e ris-te como não fazias há semanas. Na manhã da frequência revês à pressa, e a frequência corre-te pior do que querias.",
+      "lumi": "Foi uma ótima noite. O teste é que pode sofrer.",
+      "avatar": "avatar-lumi.svg",
+      "badge": null,
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": false,
+      "seDescansar": null
+    },
+    {
+      "id": "M10_A",
+      "momentoId": "M10",
+      "texto": "Fazer uma noite sem dormir para pôr a matéria em dia",
+      "efeitos": {
+        "energia": -25,
+        "energiaMax": -15,
+        "noitesSemDormir": 1,
+        "desempenhoAcademico": 2,
+        "xp": 10
+      },
+      "consequencia": "Pões a matéria em dia, mas passas o resto da semana a contar as horas até poderes ir para a cama.",
+      "lumi": "A tua Energia máxima desceu outra vez.",
+      "avatar": "avatar-lumi-cansado.svg",
+      "badge": null,
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": true,
+      "seDescansar": {
+        "efeitos": {
+          "energia": 20,
+          "xp": 10
+        },
+        "consequencia": "Vais dormir. No dia seguinte fazes duas sessões Pomodoro e avanças mais do que esperavas.",
+        "lumi": "Viste? Descansado rendes mais.",
+        "badge": "3",
+        "avatar": "avatar-lumi-calmo.svg"
+      }
+    },
+    {
+      "id": "M10_B",
+      "momentoId": "M10",
+      "texto": "Fazer um plano com pausas até às próximas avaliações",
+      "efeitos": {
+        "energia": 10,
+        "desempenhoAcademico": 1,
+        "xp": 25
+      },
+      "consequencia": "Divides a matéria em blocos de 25 minutos, com pausas e uma tarde livre por semana. Não é rápido, mas é constante.",
+      "lumi": "Devagar e sempre. Um plano com pausas aguenta-se até ao fim.",
+      "avatar": "avatar-lumi-celebrar.svg",
+      "badge": "2",
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": false,
+      "seDescansar": null
+    },
+    {
+      "id": "M10_C",
+      "momentoId": "M10",
+      "texto": "Passar o fim de semana fora com os amigos, sem estudar",
+      "efeitos": {
+        "energia": 30,
+        "redeSuporte": 10,
+        "desempenhoAcademico": -2,
+        "xp": 10
+      },
+      "consequencia": "Voltas com a cabeça leve e boas histórias para contar, mas a matéria atrasada continua à tua espera.",
+      "lumi": "Recarregaste as baterias, mas a matéria ficou à espera.",
+      "avatar": "avatar-lumi-calmo.svg",
+      "badge": null,
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": false,
+      "seDescansar": null
+    },
+    {
+      "id": "M10_D",
+      "momentoId": "M10",
+      "texto": "Falar com o serviço de apoio da faculdade",
+      "efeitos": {
+        "energia": 25,
+        "redeSuporte": 10,
+        "xp": 10
+      },
+      "consequencia": "A psicóloga do serviço de apoio ouve-te sem pressa. Sais com um plano simples: dormir a horas, fazer pausas a sério e falar com alguém quando o peso voltar.",
+      "lumi": "Pedir ajuda é sinal de força.",
+      "avatar": "avatar-lumi-calmo.svg",
+      "badge": "3",
+      "condicao": {
+        "campo": "energia",
+        "op": "<",
+        "valor": 45
+      },
+      "textoBloqueada": null,
+      "passaPeloAviso": false,
+      "seDescansar": null
+    },
+    {
+      "id": "M13_A",
+      "momentoId": "M13",
+      "texto": "Rever tudo sozinho pela noite dentro",
+      "efeitos": {
+        "energia": -30,
+        "desempenhoAcademico": 2,
+        "xp": 10
+      },
+      "consequencia": "Revês tudo, da primeira à última página. Às quatro da manhã fechas o caderno; o exame é às nove.",
+      "lumi": null,
+      "avatar": "avatar-lumi-cansado.svg",
+      "badge": null,
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": true,
+      "seDescansar": {
+        "efeitos": {
+          "energia": 20,
+          "desempenhoAcademico": 1,
+          "xp": 10
+        },
+        "consequencia": "Revês os resumos que foste fazendo e deitas-te cedo. De manhã tomas o pequeno-almoço com calma antes do exame.",
+        "lumi": null,
+        "badge": null,
+        "avatar": "avatar-lumi-calmo.svg"
+      }
+    },
+    {
+      "id": "M13_B",
+      "momentoId": "M13",
+      "texto": "Juntar-te à revisão em grupo",
+      "efeitos": {
+        "energia": -15,
+        "desempenhoAcademico": 2,
+        "redeSuporte": 10,
+        "xp": 20
+      },
+      "consequencia": "Cada um explica uma parte da matéria. O Bruno faz perguntas de exame inventadas e o Tomás traz bolachas. Às onze já estás em casa.",
+      "lumi": "Estudar com amigos rende mais e cansa menos.",
+      "avatar": "avatar-lumi-celebrar.svg",
+      "badge": null,
+      "condicao": {
+        "campo": "redeSuporte",
+        "op": ">=",
+        "valor": 60
+      },
+      "textoBloqueada": "Precisas de uma Rede de suporte de pelo menos 60%",
+      "passaPeloAviso": false,
+      "seDescansar": null
+    },
+    {
+      "id": "M13_C",
+      "momentoId": "M13",
+      "texto": "Rever só os resumos e dormir bem",
+      "efeitos": {
+        "energia": 20,
+        "desempenhoAcademico": 1,
+        "xp": 10
+      },
+      "consequencia": "Revês os resumos que foste fazendo e deitas-te cedo. De manhã tomas o pequeno-almoço com calma antes do exame.",
+      "lumi": null,
+      "avatar": "avatar-lumi-calmo.svg",
+      "badge": null,
+      "condicao": null,
+      "textoBloqueada": null,
+      "passaPeloAviso": false,
+      "seDescansar": null
+    }
+  ],
+  "finais": [
+    {
+      "id": "FIM_ESGOTAMENTO",
+      "ordem": 1,
+      "titulo": "Esgotamento",
+      "avatar": "avatar-lumi-cansado.svg",
+      "badge": null,
+      "condicoes": [
+        [
+          {
+            "campo": "energia",
+            "op": "<=",
+            "valor": 15
+          }
+        ],
+        [
+          {
+            "campo": "noitesSemDormir",
+            "op": ">=",
+            "valor": 3
+          },
+          {
+            "campo": "energia",
+            "op": "<",
+            "valor": 30
+          }
+        ]
+      ],
+      "texto": "Chegaste ao fim sem forças. Fizeste os exames, mas o corpo pediu-te para parar muito antes de o ouvires. Não é um fracasso: é um sinal. Descansa a sério nas férias, fala com alguém de confiança e, se precisares, marca uma conversa no serviço de apoio da faculdade.",
+      "lumi": "Chegaste aqui porque as noites sem dormir e a Energia baixa se foram acumulando. Joga outra vez e experimenta ouvir os meus avisos."
+    },
+    {
+      "id": "FIM_EQUILIBRIO",
+      "ordem": 2,
+      "titulo": "Equilíbrio",
+      "avatar": "avatar-lumi-celebrar.svg",
+      "badge": "5",
+      "condicoes": [
+        [
+          {
+            "campo": "desempenhoAcademico",
+            "op": ">=",
+            "valor": 14
+          },
+          {
+            "campo": "energia",
+            "op": ">=",
+            "valor": 45
+          },
+          {
+            "campo": "redeSuporte",
+            "op": ">=",
+            "valor": 55
+          },
+          {
+            "campo": "noitesSemDormir",
+            "op": "<=",
+            "valor": 1
+          }
+        ]
+      ],
+      "texto": "Boas notas, Energia para as férias e amigos com quem as passar. Não fizeste tudo: escolheste o que importava em cada momento.",
+      "lumi": "Estudaste, descansaste e não te isolaste. É isso o equilíbrio!"
+    },
+    {
+      "id": "FIM_NOTAS",
+      "ordem": 3,
+      "titulo": "Notas à custa de ti",
+      "avatar": "avatar-lumi-cansado.svg",
+      "badge": null,
+      "condicoes": [
+        [
+          {
+            "campo": "desempenhoAcademico",
+            "op": ">=",
+            "valor": 13
+          }
+        ]
+      ],
+      "texto": "As notas são boas, mas chegas às férias sem energia. Este semestre funcionou. Aguentavas mais seis assim?",
+      "lumi": "As notas subiram, mas à custa da tua Energia. Experimenta trocar uma noite de estudo por uma pausa e vê o que muda."
+    },
+    {
+      "id": "FIM_APRENDER",
+      "ordem": 4,
+      "titulo": "Um semestre para aprender",
+      "avatar": "avatar-lumi-calmo.svg",
+      "badge": null,
+      "condicoes": [],
+      "texto": "As notas ficaram abaixo do que querias. No próximo semestre podes planear mais cedo e pedir ajuda ao grupo. Como na vida real, não há um final definitivo: há escolhas para a próxima vez.",
+      "lumi": "O teu Desempenho ficou abaixo de 13. Planear cedo e estudar em grupo ajuda-te a subir sem gastar toda a Energia."
+    }
+  ]
+}

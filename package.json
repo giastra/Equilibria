@@ -12,7 +12,7 @@
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
     "format": "prettier --write --experimental-cli src/",
-    "api": "json-server ./src/data/db.json --port 3000"
+    "api": "json-server ./src/data/user.json --port 3000"
   },
   "dependencies": {
     "@vue/devtools-api": "^8.2.1",
