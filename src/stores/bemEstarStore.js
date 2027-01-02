@@ -51,6 +51,23 @@ export const useBemEstarStore = defineStore('bemEstar', {
       }
     },
 
+    // guarda humor, stress e sono de hoje; devolve true se for a 1.ª vez completa no dia
+    async registarDia({ humor, stress, sono }) {
+      try {
+        const dados = { humor, stress, sono }
+        const primeiraVez = this.registoHoje?.stress == null
+        if (this.registoHoje) {
+          await api.patch(API_BASE_URL, `registos/${this.registoHoje.id}`, dados)
+          Object.assign(this.registoHoje, dados)
+        } else {
+          this.registoHoje = await api.post(API_BASE_URL, 'registos', { utilizadorId: UTILIZADOR_ID, data: hoje(), ...dados })
+        }
+        return primeiraVez
+      } catch (error) {
+        console.error(error)
+      }
+    },
+
     escolherAtividade(id) {
       this.atividadeEscolhida = id
     },

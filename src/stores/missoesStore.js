@@ -89,7 +89,7 @@ export const useMissoesStore = defineStore('missoes', {
       }
     },
 
-    // POST /missoes. Recebe { titulo, tipo, cadeira, data, duracao } e, opcionalmente, zonaId e categoria.
+    // POST /missoes. Recebe { titulo, tipo, cadeira, data (por defeito hoje), duracao } e, opcionalmente, zonaId e categoria.
     // O XP e a Energia vêm sempre do tipo (o utilizador não os escolhe); a zona vem do tipo se não for indicada.
     async criarMissao(dados) {
       const tipo = tipoDe(dados.tipo)
@@ -98,7 +98,7 @@ export const useMissoesStore = defineStore('missoes', {
         tipo: tipo.id,
         categoria: dados.categoria ?? tipo.nome,
         cadeira: dados.cadeira ?? null,
-        data: dados.data ?? null,
+        data: dados.data ?? hoje(), // sem data = missão para hoje
         duracao: dados.duracao ?? null,
         zonaId: dados.zonaId ?? tipo.zonaId,
         xp: tipo.xp,
